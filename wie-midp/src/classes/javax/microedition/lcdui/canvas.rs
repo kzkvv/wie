@@ -18,7 +18,75 @@ use crate::classes::{
     public,
     abstract
 )]
-pub struct Canvas;
+pub struct Canvas {
+    #[field(private, static)]
+    keyProfile: i32,
+}
+
+const CLASS: &str = "javax/microedition/lcdui/Canvas";
+
+#[derive(Clone, Copy)]
+pub enum CanvasKeyProfile {
+    Standard = 0,
+    Siemens = 1,
+    Lg = 2,
+}
+
+impl CanvasKeyProfile {
+    fn codes(self) -> &'static [(i32, i32)] {
+        use MIDPKeyCode::*;
+        match self {
+            Self::Standard => &[],
+            Self::Siemens => &[
+                (UP as i32, -59),
+                (DOWN as i32, -60),
+                (LEFT as i32, -61),
+                (RIGHT as i32, -62),
+                (FIRE as i32, -26),
+                (LEFT_SOFT_KEY as i32, -11),
+                (RIGHT_SOFT_KEY as i32, -12),
+            ],
+            Self::Lg => &[
+                (UP as i32, -1),
+                (DOWN as i32, -2),
+                (LEFT as i32, -3),
+                (RIGHT as i32, -4),
+                (FIRE as i32, -5),
+                (LEFT_SOFT_KEY as i32, -6),
+                (RIGHT_SOFT_KEY as i32, -7),
+                (CLEAR as i32, -11),
+            ],
+        }
+    }
+
+    fn application_code(self, key: i32) -> i32 {
+        self.codes()
+            .iter()
+            .find_map(|(standard, application)| (*standard == key).then_some(*application))
+            .unwrap_or(key)
+    }
+
+    fn standard_code(self, key: i32) -> i32 {
+        self.codes()
+            .iter()
+            .find_map(|(standard, application)| (*application == key).then_some(*standard))
+            .unwrap_or(key)
+    }
+}
+
+impl Canvas {
+    pub async fn set_key_profile(jvm: &Jvm, profile: CanvasKeyProfile) -> JvmResult<()> {
+        jvm.put_static_field(CLASS, "keyProfile", "I", profile as i32).await
+    }
+
+    async fn key_profile(jvm: &Jvm) -> JvmResult<CanvasKeyProfile> {
+        Ok(match jvm.get_static_field::<i32>(CLASS, "keyProfile", "I").await? {
+            1 => CanvasKeyProfile::Siemens,
+            2 => CanvasKeyProfile::Lg,
+            _ => CanvasKeyProfile::Standard,
+        })
+    }
+}
 
 #[java_methods]
 impl Canvas {
@@ -118,10 +186,10 @@ impl Canvas {
     }
 
     #[method(public)]
-    async fn get_game_action(_: &Jvm, _: &mut WieJvmContext, this: ClassInstanceRef<Self>, key: i32) -> JvmResult<i32> {
+    async fn get_game_action(jvm: &Jvm, _: &mut WieJvmContext, this: ClassInstanceRef<Self>, key: i32) -> JvmResult<i32> {
         tracing::debug!("javax.microedition.lcdui.Canvas::getGameAction({this:?}, {key})");
 
-        let action = match MIDPKeyCode::from_raw(key) {
+        let action = match MIDPKeyCode::from_raw(Self::key_profile(jvm).await?.standard_code(key)) {
             Some(MIDPKeyCode::UP) => 1,        // UP
             Some(MIDPKeyCode::DOWN) => 6,      // DOWN
             Some(MIDPKeyCode::LEFT) => 2,      // LEFT
@@ -154,7 +222,7 @@ impl Canvas {
             _ => return Err(jvm.exception("java/lang/IllegalArgumentException", "Invalid game action").await),
         };
 
-        Ok(key as i32)
+        Ok(Self::key_profile(jvm).await?.application_code(key as i32))
     }
 
     #[method(protected)]
@@ -218,7 +286,7 @@ impl Canvas {
     async fn get_key_name(jvm: &Jvm, _: &mut WieJvmContext, this: ClassInstanceRef<Self>, key_code: i32) -> JvmResult<ClassInstanceRef<String>> {
         tracing::debug!("javax.microedition.lcdui.Canvas::getKeyName({this:?}, {key_code})");
 
-        let name = match MIDPKeyCode::from_raw(key_code) {
+        let name = match MIDPKeyCode::from_raw(Self::key_profile(jvm).await?.standard_code(key_code)) {
             Some(MIDPKeyCode::UP) => "UP".into(),
             Some(MIDPKeyCode::DOWN) => "DOWN".into(),
             Some(MIDPKeyCode::LEFT) => "LEFT".into(),
@@ -291,6 +359,9 @@ impl Canvas {
             return Err(jvm.exception("java/lang/IllegalArgumentException", "Invalid keyboard event type").await);
         };
 
+        // Menus and the event queue retain the internal MIDP codes. Canvas
+        // callbacks expose the raw codes of the selected phone profile.
+        let code = Self::key_profile(jvm).await?.application_code(code);
         let action: i32 = jvm
             .invoke_virtual(&this, "javax/microedition/lcdui/Canvas", "getGameAction", "(I)I", (code,))
             .await?;

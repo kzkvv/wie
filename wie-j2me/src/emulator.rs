@@ -11,6 +11,8 @@ use jvm::{Result as JvmResult, runtime::JavaLangString};
 
 use wie_backend::{DEFAULT_PHONE_NUMBER, DefaultTaskRunner, Emulator, Event, Options, Platform, System, extract_zip};
 use wie_jvm_support::{JvmSupport, RustJavaJvmImplementation};
+use wie_midp::classes::javax::microedition::lcdui::{Canvas, CanvasKeyProfile};
+use wie_midp_vendor::classes::com::siemens::ExtendedImage;
 use wie_util::{Result, WieError};
 
 pub struct J2MEEmulator {
@@ -23,9 +25,47 @@ impl J2MEEmulator {
         let Some((_, manifest)) = files.iter().find(|(path, _)| path.eq_ignore_ascii_case("META-INF/MANIFEST.MF")) else {
             return Ok(None);
         };
-        let descriptor = J2MEDescriptor::parse(manifest);
-        if descriptor.name.is_empty() || descriptor.main_class_name.is_empty() {
+        Ok(Self::metadata(J2MEDescriptor::parse(manifest), &files))
+    }
+
+    pub fn loadable_archive(files: &BTreeMap<String, Vec<u8>>) -> bool {
+        Self::archive_suite(files).is_some()
+    }
+
+    pub fn archive_metadata(files: &BTreeMap<String, Vec<u8>>) -> Result<Option<(String, Option<Vec<u8>>)>> {
+        let Some((_, jar, descriptor)) = Self::archive_suite(files) else {
             return Ok(None);
+        };
+        Ok(Self::metadata(descriptor, &extract_zip(jar)?))
+    }
+
+    pub fn from_archive(platform: Box<dyn Platform>, files: BTreeMap<String, Vec<u8>>, options: Options) -> Result<Self> {
+        let (filename, jar, descriptor) = Self::archive_suite(&files).ok_or_else(|| WieError::FatalError("Expected one JAD and its JAR".into()))?;
+        let jar = [(filename.to_owned(), jar.to_vec())].into_iter().collect();
+        Self::load(platform, filename, descriptor, &jar, options.phone_number)
+    }
+
+    fn archive_suite(files: &BTreeMap<String, Vec<u8>>) -> Option<(&str, &[u8], J2MEDescriptor)> {
+        let mut jars = files.iter().filter(|(name, _)| name.to_ascii_lowercase().ends_with(".jar"));
+        let mut jads = files.iter().filter(|(name, _)| name.to_ascii_lowercase().ends_with(".jad"));
+        let (filename, jar) = jars.next()?;
+        let (_, jad) = jads.next()?;
+        if jars.next().is_some() || jads.next().is_some() {
+            return None;
+        }
+
+        let descriptor = J2MEDescriptor::parse(jad);
+        if let Some(size) = descriptor.properties.get("MIDlet-Jar-Size")
+            && size.parse::<usize>().ok() != Some(jar.len())
+        {
+            return None;
+        }
+        Some((filename, jar, descriptor))
+    }
+
+    fn metadata(descriptor: J2MEDescriptor, files: &BTreeMap<String, Vec<u8>>) -> Option<(String, Option<Vec<u8>>)> {
+        if descriptor.name.is_empty() || descriptor.main_class_name.is_empty() {
+            return None;
         }
 
         let icon = if descriptor.icon.is_empty() {
@@ -34,7 +74,7 @@ impl J2MEEmulator {
             files.get(descriptor.icon.trim_start_matches('/')).cloned()
         };
 
-        Ok(Some((descriptor.name, icon)))
+        Some((descriptor.name, icon))
     }
 
     pub fn from_jad_jar(platform: Box<dyn Platform>, jad: Vec<u8>, jar_filename: String, jar: Vec<u8>, options: Options) -> Result<Self> {
@@ -66,6 +106,26 @@ impl J2MEEmulator {
         if descriptor.name.is_empty() || descriptor.main_class_name.is_empty() {
             return Err(WieError::FatalError("MIDlet-1 name or main class not found".into()));
         }
+        let property = |name| descriptor.properties.get(name).map(String::as_str);
+        let (size, key_profile, minimum_frame_interval) = match (
+            descriptor.main_class_name.as_str(),
+            property("MIDlet-Vendor"),
+            property("MIDlet-Version"),
+            property("MIDlet-Description"),
+        ) {
+            ("StackAttack2", Some("Mobile Scope AG"), Some("1.08"), _) => (Some((101, 80)), None, 0),
+            ("StackAttack2.StackAttack2", Some("Siemens AG"), Some("1.01" | "1.61 / SLG 01"), _) => {
+                // The original game advances its simulation once per ExtendedImage blit.
+                (Some((101, 64)), Some(CanvasKeyProfile::Siemens), 40)
+            }
+            ("StackAttackIso", Some("www.handy-games.com GmbH"), Some("1.0"), _) => (Some((132, 176)), Some(CanvasKeyProfile::Siemens), 0),
+            ("StackAttack4", _, _, Some("LG3")) => (Some((132, 176)), Some(CanvasKeyProfile::Siemens), 0),
+            ("StackAttack4", _, _, Some("LG91")) => (None, Some(CanvasKeyProfile::Lg), 0),
+            _ => (None, None, 0),
+        };
+        if let Some((width, height)) = size {
+            platform.screen().resize(width, height)?;
+        }
         let system = System::new(platform, &descriptor.name, &descriptor.name, DefaultTaskRunner);
 
         for (path, data) in files {
@@ -83,6 +143,8 @@ impl J2MEEmulator {
                 descriptor.properties,
                 descriptor.main_class_name,
                 &phone_number,
+                key_profile,
+                minimum_frame_interval,
             )
             .await
         });
@@ -97,19 +159,39 @@ impl J2MEEmulator {
         properties: BTreeMap<String, String>,
         main_class_name: String,
         phone_number: &str,
+        key_profile: Option<CanvasKeyProfile>,
+        minimum_frame_interval: i32,
     ) -> Result<()> {
         let properties = properties
             .into_iter()
             .map(|(k, v)| (format!("wie.appProperty.{k}"), v))
             .collect::<Vec<_>>();
-        let properties = [("microedition.platform", "wie"), ("wie.phoneNumber", phone_number)]
-            .into_iter()
-            .chain(properties.iter().map(|(k, v)| (k.as_ref(), v.as_ref())))
-            .collect::<Vec<_>>();
+        let properties = [
+            ("microedition.platform", "wie"),
+            ("microedition.locale", "en"),
+            ("wie.phoneNumber", phone_number),
+        ]
+        .into_iter()
+        .chain(properties.iter().map(|(k, v)| (k.as_ref(), v.as_ref())))
+        .collect::<Vec<_>>();
 
-        let protos = [wie_midp::get_protos().into(), wie_midp_vendor::get_protos().into()];
+        let protos = [
+            wie_midp::get_protos().into(),
+            wie_midp::classes::javax::microedition::m3g::get_protos().into(),
+            wie_midp_vendor::get_protos().into(),
+        ];
         let jvm = JvmSupport::new_jvm(system, Some(&jar_filename), Box::new(protos), &properties, RustJavaJvmImplementation).await?;
 
+        if let Some(key_profile) = key_profile
+            && let Err(error) = Canvas::set_key_profile(&jvm, key_profile).await
+        {
+            return Err(JvmSupport::to_wie_err(&jvm, error).await);
+        }
+        if minimum_frame_interval > 0
+            && let Err(error) = ExtendedImage::set_minimum_frame_interval(&jvm, minimum_frame_interval).await
+        {
+            return Err(JvmSupport::to_wie_err(&jvm, error).await);
+        }
         let main_class_name = main_class_name.replace('.', "/");
 
         // Resolve with the system loader before entering the rustjar-loaded Launcher.
@@ -268,6 +350,50 @@ mod tests {
                 assert_eq!(emulator.system.aid(), "App title");
             }
         }
+    }
+
+    #[test]
+    fn uses_the_original_display_size_for_known_stack_attack_suites() {
+        for (class, vendor, version, size) in [
+            ("StackAttack2", "Mobile Scope AG", "1.08", (101, 80)),
+            ("StackAttack2.StackAttack2", "Siemens AG", "1.01", (101, 64)),
+            ("StackAttack2.StackAttack2", "Siemens AG", "1.61 / SLG 01", (101, 64)),
+            ("StackAttackIso", "www.handy-games.com GmbH", "1.0", (132, 176)),
+            ("StackAttack2", "Another vendor", "1.08", (320, 240)),
+        ] {
+            let jad = alloc::format!("MIDlet-1: Stack Attack, , {class}\nMIDlet-Vendor: {vendor}\nMIDlet-Version: {version}\n");
+            let emulator = J2MEEmulator::from_jad_jar(
+                Box::new(TestPlatform::new()),
+                jad.into_bytes(),
+                "game.jar".to_string(),
+                Vec::new(),
+                Default::default(),
+            )
+            .unwrap();
+            let screen = emulator.system.platform().screen();
+            assert_eq!((screen.width(), screen.height()), size);
+        }
+    }
+
+    #[test]
+    fn archive_uses_jad_when_the_jar_has_no_entry_point() {
+        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+        writer.start_file("META-INF/MANIFEST.MF", SimpleFileOptions::default()).unwrap();
+        writer.write_all(b"Manifest-Version: 1.0\n").unwrap();
+        let jar = writer.finish().unwrap().into_inner();
+        assert!(J2MEEmulator::jar_metadata(&jar).unwrap().is_none());
+
+        let jad = alloc::format!(
+            "MIDlet-1: App title, , example.Main\nMIDlet-Jar-URL: https://example.com/download\nMIDlet-Jar-Size: {}\n",
+            jar.len()
+        );
+        let mut files = [("app.jar".to_string(), jar), ("app.jad".to_string(), jad.into_bytes())]
+            .into_iter()
+            .collect();
+        assert!(J2MEEmulator::loadable_archive(&files));
+        assert_eq!(J2MEEmulator::archive_metadata(&files).unwrap().unwrap().0, "App title");
+        files.insert("other.jar".to_string(), Vec::new());
+        assert!(!J2MEEmulator::loadable_archive(&files));
     }
 
     #[test]
