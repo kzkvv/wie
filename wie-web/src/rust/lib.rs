@@ -156,7 +156,7 @@ pub struct WieWeb {
     host: Option<WasmHost>,
     exited: Arc<AtomicBool>,
     should_redraw: Arc<AtomicBool>,
-    key_events: HashMap<KeyCode, f64>,
+    key_events: HashMap<KeyCode, Option<f64>>,
 }
 
 impl Drop for WieWeb {
@@ -252,6 +252,10 @@ impl WieWeb {
         self.exited.load(Ordering::SeqCst)
     }
 
+    pub fn request_repaint(&mut self) {
+        self.emulator.handle_event(Event::Repaint);
+    }
+
     pub fn update(&mut self) -> Result<(), JsError> {
         if self.should_redraw.load(Ordering::SeqCst) {
             self.emulator.handle_event(Event::Redraw);
@@ -260,10 +264,16 @@ impl WieWeb {
 
         let millis = self.host.as_ref().map_or_else(js_sys::Date::now, WasmHost::now);
 
-        for (key, key_millis) in self.key_events.iter_mut() {
-            if millis - *key_millis > 100.0 {
+        for (key, repeat_at) in self.key_events.iter_mut() {
+            // The first repeat starts after the emulator has had a tick to see
+            // the press, even when the browser delayed the next animation frame.
+            let Some(deadline) = *repeat_at else {
+                *repeat_at = Some(millis + 350.0);
+                continue;
+            };
+            if millis >= deadline {
                 self.emulator.handle_event(Event::Keyrepeat(*key));
-                *key_millis = millis;
+                *repeat_at = Some(millis + 100.0);
             }
         }
 
@@ -271,11 +281,10 @@ impl WieWeb {
     }
 
     pub fn key_down(&mut self, key: String) -> Result<(), JsError> {
-        let millis = self.host.as_ref().map_or_else(js_sys::Date::now, WasmHost::now);
         let key = KeyCode::parse(&key);
 
         self.emulator.handle_event(Event::Keydown(key));
-        self.key_events.insert(key, millis);
+        self.key_events.insert(key, None);
 
         Ok(())
     }

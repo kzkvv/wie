@@ -387,6 +387,17 @@ svg {
   margin-right: 28px;
 }
 
+.demo-app .app-title {
+  margin-right: 0;
+  -webkit-line-clamp: unset;
+}
+
+.app-note {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .app-menu-toggle {
   position: absolute;
   right: 0;
@@ -479,9 +490,10 @@ svg {
 
 .canvas-wrapper {
   position: relative;
-  width: min(100vw, 480px);
+  width: min(100%, calc(2 * var(--screen-width, 240px) * var(--screen-zoom, 1)));
   min-height: 0;
   aspect-ratio: 3 / 4;
+  overflow: hidden;
   background: var(--card-bg);
 }
 
@@ -490,6 +502,7 @@ svg {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  image-rendering: pixelated;
   background: var(--card-bg);
 }
 
@@ -551,6 +564,10 @@ svg {
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+.browser .button-container {
+  flex-shrink: 0;
 }
 
 .button-container p {
@@ -690,6 +707,24 @@ svg {
 .settings-fields input[type="range"] {
   width: 100%;
   min-width: 0;
+  margin: 0;
+}
+
+.screen-zoom-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4ch;
+  align-items: center;
+  gap: 10px;
+}
+
+#screen-zoom-value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+#screen-expand {
+  justify-self: start;
   margin: 0;
 }
 
@@ -879,8 +914,7 @@ kbd {
     grid-template-columns: 20px minmax(0, 1fr);
   }
 
-  .settings-fields input,
-  .settings-fields select {
+  .settings-fields label > :is(input, select, .screen-zoom-control) {
     grid-column: 2;
   }
 

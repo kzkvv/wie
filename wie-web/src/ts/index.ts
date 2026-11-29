@@ -38,6 +38,12 @@ const main = async () => {
     canvas.width = 240;
     canvas.height = 320;
     output.prepend(canvas);
+    const updateScreenSize = () => {
+      output.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
+      output.style.setProperty("--screen-width", `${canvas.width}px`);
+    };
+    new MutationObserver(updateScreenSize).observe(canvas, { attributeFilter: ["width", "height"] });
+    updateScreenSize();
   } else {
     output.className = "native-preparation";
     // Soft keys fill the top row, so the toolbar buttons flank CLR where a handset has its call and end keys.
@@ -121,6 +127,11 @@ const main = async () => {
   await initializeLibrary(backend, routeToApp, settings);
 
   const advertisingScripts = document.getElementById("advertising-scripts") as HTMLTemplateElement;
+  if (document.getElementById("wie-demo-catalog")) {
+    document.querySelector(".library-ad")?.remove();
+    advertisingScripts.remove();
+    return;
+  }
   try {
     const advertising = native
       ? await invoke<"adsense" | "adsense-test" | "sponsor">("initialize_advertising")

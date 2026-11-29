@@ -37,6 +37,8 @@ export const startWasmSession = (
   let running = true;
   let preparing = true;
   let frame: number;
+  const menuResize = new MutationObserver(() => emulator.request_repaint());
+  menuResize.observe(canvas, { attributeFilter: ["data-expand-menus"] });
 
   const session: WasmSession = {
     async key(key, pressed) {
@@ -66,6 +68,7 @@ export const startWasmSession = (
       if (!running) return;
       running = false;
       cancelAnimationFrame(frame);
+      menuResize.disconnect();
       // Aborting panics do not unwind Rust borrows; only JavaScript resources can be released.
       if (rustPanic) audio.dispose();
       else emulator.free();
@@ -87,6 +90,7 @@ export const startWasmSession = (
       }
       frame = requestAnimationFrame(update);
     } catch (error) {
+      menuResize.disconnect();
       const cause = rustPanic ?? error;
       onEvent({ type: "error", message: String(cause), cause });
     }

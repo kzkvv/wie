@@ -6,6 +6,7 @@ export interface LibraryApp {
   filename: string;
   icon?: Blob;
   addedAt: number;
+  demo?: { archive: string; note?: string };
 }
 
 export interface Settings {
