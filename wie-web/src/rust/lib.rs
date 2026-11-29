@@ -218,6 +218,7 @@ impl WieWeb {
         font_data: Vec<u8>,
         audio_player: AudioPlayer,
         host: Option<WasmHost>,
+        storage_namespace: Option<String>,
     ) -> Result<WieWeb, JsError> {
         (|| {
             let should_redraw = Arc::new(AtomicBool::new(true));
@@ -227,6 +228,7 @@ impl WieWeb {
             let platform = Box::new(WieWebPlatform::new(window, font, audio_player.clone(), host.clone(), exited.clone()));
             let options = Options {
                 aot: Some(Box::new(aot::WasmExecutor::default())),
+                storage_namespace,
                 ..Default::default()
             };
 

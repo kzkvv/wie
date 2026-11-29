@@ -9,14 +9,83 @@ use alloc::{
 
 use jvm::{Result as JvmResult, runtime::JavaLangString};
 
-use wie_backend::{DEFAULT_PHONE_NUMBER, DefaultTaskRunner, Emulator, Event, Options, Platform, System, extract_zip};
+use wie_backend::{DEFAULT_PHONE_NUMBER, DefaultTaskRunner, Emulator, Event, Instant, KeyCode, Options, Platform, System, extract_zip};
 use wie_jvm_support::{JvmSupport, RustJavaJvmImplementation};
 use wie_midp::classes::javax::microedition::lcdui::{Canvas, CanvasKeyProfile};
 use wie_midp_vendor::classes::com::siemens::ExtendedImage;
 use wie_util::{Result, WieError};
 
+// Both monochrome releases advance once per blit, with no game timer.
+// Pro Color uses the same crane step and explicitly paces it at 111 ms.
+const STACK_ATTACK_II_FRAME_INTERVAL_MS: i32 = 111;
+
 pub struct J2MEEmulator {
     system: System,
+    paced_keys: Option<PacedKeys>,
+}
+
+struct PacedKey {
+    code: KeyCode,
+    released: bool,
+    release_after: Option<Instant>,
+}
+
+struct PacedKeys {
+    interval_ms: u64,
+    keys: Vec<PacedKey>,
+}
+
+impl PacedKeys {
+    fn new(interval_ms: u64) -> Self {
+        Self {
+            interval_ms,
+            keys: Vec::new(),
+        }
+    }
+
+    fn enqueue(&mut self, event: Event, mut push: impl FnMut(Event)) {
+        match event {
+            Event::Keydown(code) => {
+                // A later press supersedes the old latch in these games.
+                // Send pending releases first so they cannot clear that press.
+                self.keys.retain(|key| {
+                    if key.released {
+                        push(Event::Keyup(key.code));
+                        false
+                    } else {
+                        key.code != code
+                    }
+                });
+                self.keys.push(PacedKey {
+                    code,
+                    released: false,
+                    release_after: None,
+                });
+            }
+            Event::Keyup(code) => {
+                if let Some(key) = self.keys.iter_mut().find(|key| key.code == code) {
+                    key.released = true;
+                    return;
+                }
+            }
+            _ => {}
+        }
+        push(event);
+    }
+
+    fn after_tick(&mut self, tick_start: Instant, mut push: impl FnMut(Event)) {
+        self.keys.retain_mut(|key| {
+            // Start from the first tick that processed the press, then run
+            // a tick at or beyond one game step before queuing its release.
+            let release_after = *key.release_after.get_or_insert(tick_start + self.interval_ms);
+            if key.released && tick_start >= release_after {
+                push(Event::Keyup(key.code));
+                false
+            } else {
+                true
+            }
+        });
+    }
 }
 
 impl J2MEEmulator {
@@ -42,7 +111,7 @@ impl J2MEEmulator {
     pub fn from_archive(platform: Box<dyn Platform>, files: BTreeMap<String, Vec<u8>>, options: Options) -> Result<Self> {
         let (filename, jar, descriptor) = Self::archive_suite(&files).ok_or_else(|| WieError::FatalError("Expected one JAD and its JAR".into()))?;
         let jar = [(filename.to_owned(), jar.to_vec())].into_iter().collect();
-        Self::load(platform, filename, descriptor, &jar, options.phone_number)
+        Self::load(platform, filename, descriptor, &jar, options)
     }
 
     fn archive_suite(files: &BTreeMap<String, Vec<u8>>) -> Option<(&str, &[u8], J2MEDescriptor)> {
@@ -81,7 +150,7 @@ impl J2MEEmulator {
         let descriptor = J2MEDescriptor::parse(&jad);
 
         let files = [(jar_filename.to_owned(), jar)].into_iter().collect();
-        Self::load(platform, &jar_filename, descriptor, &files, options.phone_number)
+        Self::load(platform, &jar_filename, descriptor, &files, options)
     }
 
     pub fn from_jar(platform: Box<dyn Platform>, jar_filename: &str, jar: Vec<u8>, options: Options) -> Result<Self> {
@@ -93,7 +162,7 @@ impl J2MEEmulator {
         let descriptor = J2MEDescriptor::parse(manifest);
         let files = [(jar_filename.to_owned(), jar)].into_iter().collect();
 
-        Self::load(platform, jar_filename, descriptor, &files, options.phone_number)
+        Self::load(platform, jar_filename, descriptor, &files, options)
     }
 
     fn load(
@@ -101,7 +170,7 @@ impl J2MEEmulator {
         jar_filename: &str,
         descriptor: J2MEDescriptor,
         files: &BTreeMap<String, Vec<u8>>,
-        phone_number: Option<String>,
+        options: Options,
     ) -> Result<Self> {
         if descriptor.name.is_empty() || descriptor.main_class_name.is_empty() {
             return Err(WieError::FatalError("MIDlet-1 name or main class not found".into()));
@@ -115,8 +184,7 @@ impl J2MEEmulator {
         ) {
             ("StackAttack2", Some("Mobile Scope AG"), Some("1.08"), _) => (Some((101, 80)), None, 0),
             ("StackAttack2.StackAttack2", Some("Siemens AG"), Some("1.01" | "1.61 / SLG 01"), _) => {
-                // The original game advances its simulation once per ExtendedImage blit.
-                (Some((101, 64)), Some(CanvasKeyProfile::Siemens), 40)
+                (Some((101, 64)), Some(CanvasKeyProfile::Siemens), STACK_ATTACK_II_FRAME_INTERVAL_MS)
             }
             ("StackAttackIso", Some("www.handy-games.com GmbH"), Some("1.0"), _) => (Some((132, 176)), Some(CanvasKeyProfile::Siemens), 0),
             ("StackAttack4", _, _, Some("LG3")) => (Some((132, 176)), Some(CanvasKeyProfile::Siemens), 0),
@@ -126,7 +194,8 @@ impl J2MEEmulator {
         if let Some((width, height)) = size {
             platform.screen().resize(width, height)?;
         }
-        let system = System::new(platform, &descriptor.name, &descriptor.name, DefaultTaskRunner);
+        let storage_namespace = options.storage_namespace.as_deref().unwrap_or(&descriptor.name);
+        let system = System::new(platform, storage_namespace, &descriptor.name, DefaultTaskRunner);
 
         for (path, data) in files {
             system.filesystem().add_virtual(path, data.clone());
@@ -134,7 +203,7 @@ impl J2MEEmulator {
 
         let mut system_clone = system.clone();
         let jar_filename = jar_filename.to_owned();
-        let phone_number = phone_number.unwrap_or_else(|| DEFAULT_PHONE_NUMBER.into());
+        let phone_number = options.phone_number.unwrap_or_else(|| DEFAULT_PHONE_NUMBER.into());
 
         system.spawn(async move || {
             Self::do_start(
@@ -149,7 +218,8 @@ impl J2MEEmulator {
             .await
         });
 
-        Ok(J2MEEmulator { system })
+        let paced_keys = (minimum_frame_interval > 0).then(|| PacedKeys::new(minimum_frame_interval as u64));
+        Ok(J2MEEmulator { system, paced_keys })
     }
 
     #[tracing::instrument(name = "start", skip_all)]
@@ -218,11 +288,21 @@ impl Emulator for J2MEEmulator {
     }
 
     fn handle_event(&mut self, event: Event) {
-        self.system.event_queue().push(event)
+        if let Some(keys) = &mut self.paced_keys {
+            keys.enqueue(event, |event| self.system.event_queue().push(event));
+        } else {
+            self.system.event_queue().push(event);
+        }
     }
 
     fn tick(&mut self) -> Result<()> {
-        self.system.tick()
+        let Some(keys) = &mut self.paced_keys else {
+            return self.system.tick();
+        };
+        let tick_start = self.system.platform().now();
+        self.system.tick()?;
+        keys.after_tick(tick_start, |event| self.system.event_queue().push(event));
+        Ok(())
     }
 }
 
@@ -319,9 +399,37 @@ mod tests {
     use std::io::{Cursor, Write};
 
     use test_utils::TestPlatform;
+    use wie_backend::{Event, Instant, KeyCode, Options};
     use zip::{ZipWriter, write::SimpleFileOptions};
 
-    use super::{J2MEDescriptor, J2MEEmulator};
+    use super::{J2MEDescriptor, J2MEEmulator, PacedKeys, STACK_ATTACK_II_FRAME_INTERVAL_MS};
+
+    #[test]
+    fn paced_short_tap_keeps_its_press_through_a_game_step() {
+        let mut input = PacedKeys::new(STACK_ATTACK_II_FRAME_INTERVAL_MS as u64);
+        let mut queued = Vec::new();
+        input.enqueue(Event::Keydown(KeyCode::NUM0), |event| queued.push(event));
+        input.enqueue(Event::Keyup(KeyCode::NUM0), |event| queued.push(event));
+        input.after_tick(Instant::from_epoch_millis(1000), |event| queued.push(event));
+        input.after_tick(Instant::from_epoch_millis(1110), |event| queued.push(event));
+        assert!(matches!(queued.as_slice(), [Event::Keydown(KeyCode::NUM0)]));
+
+        input.after_tick(Instant::from_epoch_millis(1111), |event| queued.push(event));
+        assert!(matches!(queued.as_slice(), [Event::Keydown(KeyCode::NUM0), Event::Keyup(KeyCode::NUM0)]));
+    }
+
+    #[test]
+    fn new_press_receives_pending_releases_in_order() {
+        let mut input = PacedKeys::new(STACK_ATTACK_II_FRAME_INTERVAL_MS as u64);
+        let mut queued = Vec::new();
+        input.enqueue(Event::Keydown(KeyCode::LEFT), |event| queued.push(event));
+        input.enqueue(Event::Keyup(KeyCode::LEFT), |event| queued.push(event));
+        input.enqueue(Event::Keydown(KeyCode::RIGHT), |event| queued.push(event));
+        assert!(matches!(
+            queued.as_slice(),
+            [Event::Keydown(KeyCode::LEFT), Event::Keyup(KeyCode::LEFT), Event::Keydown(KeyCode::RIGHT)]
+        ));
+    }
 
     #[test]
     fn jar_and_jad_use_midlet_name_for_storage() {
@@ -372,6 +480,26 @@ mod tests {
             .unwrap();
             let screen = emulator.system.platform().screen();
             assert_eq!((screen.width(), screen.height()), size);
+        }
+    }
+
+    #[test]
+    fn catalog_variants_can_isolate_storage_without_changing_suite_name() {
+        let jad = b"MIDlet-1: StackAttack2, , StackAttack2.StackAttack2\n";
+        for storage_namespace in ["demo:mt50", "demo:m50-mt50"] {
+            let emulator = J2MEEmulator::from_jad_jar(
+                Box::new(TestPlatform::new()),
+                jad.to_vec(),
+                "game.jar".to_string(),
+                Vec::new(),
+                Options {
+                    storage_namespace: Some(storage_namespace.to_string()),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            assert_eq!(emulator.system.pid(), storage_namespace);
+            assert_eq!(emulator.system.aid(), "StackAttack2");
         }
     }
 

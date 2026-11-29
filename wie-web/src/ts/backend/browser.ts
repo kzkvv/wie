@@ -19,7 +19,7 @@ export const initializeWie = async (): Promise<Wie> => {
     rendering: "canvas",
     async listApps() {
       const apps = await store.list();
-      return [...demoApps, ...apps.filter(app => !demoApps.some(demo => demo.filename === app.filename))];
+      return [...demoApps, ...apps];
     },
     async importApp(file) {
       const archive = new Uint8Array(await file.arrayBuffer());
@@ -87,7 +87,7 @@ export const initializeWie = async (): Promise<Wie> => {
       const fontData = new Uint8Array(await fontResponse.arrayBuffer());
       setMasterVolume(settings.midiVolume);
       setPcmVolume(settings.pcmVolume);
-      return startWasmSession(app.id, app.filename, archive, fontData, onEvent);
+      return startWasmSession(app.id, app.filename, archive, fontData, onEvent, undefined, false, demoApp?.id);
     },
   };
   return backend;

@@ -18,6 +18,7 @@ export const startWasmSession = (
   onEvent: (event: SessionEvent) => void,
   host?: EmulatorHost,
   suspended = false,
+  storageNamespace?: string,
 ): WasmSession => {
   if (rustPanic) throw rustPanic;
   // Stack-only grouping merges unrelated apps that fail in the same host frames.
@@ -28,7 +29,7 @@ export const startWasmSession = (
   const audio = host?.audio ?? new AudioPlayer();
   let emulator: WieWeb;
   try {
-    emulator = new WieWeb(filename, archive, canvas, font, audio, host);
+    emulator = new WieWeb(filename, archive, canvas, font, audio, host, storageNamespace);
   } catch (error) {
     audio.dispose();
     throw rustPanic ?? error;
