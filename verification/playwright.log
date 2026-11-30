@@ -1,0 +1,12 @@
+✔ a ZIP with the entry point in its JAD is importable and remains in the library (1623.426959ms)
+✔ catalog variants keep separate saves while accepting keyboard and keypad input (3385.14875ms)
+✔ rapid OK presses do not call the listener of a closed game menu (1112.814291ms)
+✔ expanded menus repaint immediately and zoom changes presentation without resizing the game (2150.462916ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8550.575833

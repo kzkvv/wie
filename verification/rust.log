@@ -1,0 +1,605 @@
+   Compiling wie-midp v0.2.35 (/work/wie-midp)
+   Compiling wie-wipi-java v0.2.35 (/work/wie-wipi-java)
+   Compiling wie-midp-vendor v0.2.35 (/work/wie-midp-vendor)
+   Compiling wie-skvm v0.2.35 (/work/wie-skvm)
+   Compiling wie-ktf v0.2.35 (/work/wie-ktf)
+   Compiling wie-j2me v0.2.35 (/work/wie-j2me)
+   Compiling wie-lgt v0.2.35 (/work/wie-lgt)
+   Compiling wie-skt v0.2.35 (/work/wie-skt)
+   Compiling wie v0.2.35 (/work)
+   Compiling wie-web v0.2.35 (/work/wie-web)
+   Compiling wie-ktf-dump v0.2.35 (/work/wie-ktf-dump)
+    Finished `test` profile [unoptimized] target(s) in 57.29s
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/test-utils/4ed8ea7054a3b078/out/test_utils-4ed8ea7054a3b078)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie/a061078e460ecb39/out/wie-a061078e460ecb39)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-app-platform/d41ba2ff4950db76/out/wie_app_platform-d41ba2ff4950db76)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-backend/bb343cefb4677bf9/out/wie_backend-bb343cefb4677bf9)
+
+running 42 tests
+test canvas::tests::test_clip_intersect_disjoint_is_empty ... ok
+test canvas::tests::test_clip_intersect_extreme_values_no_overflow ... ok
+test canvas::tests::test_draw_line_includes_endpoint ... ok
+test canvas::tests::test_draw_preserves_sources_for_overlapping_copy_and_xor ... ok
+test canvas::tests::test_copy_area_respects_clip ... ok
+test canvas::tests::test_draw_rect_clips_edges_independently ... ok
+test canvas::tests::test_arc_respects_clip ... ok
+test canvas::tests::test_draw_line_extreme_coordinates ... ok
+test canvas::tests::test_draw_line_respects_clip ... ok
+test canvas::tests::test_draw_rect_edges_visible_when_partially_offscreen ... ok
+test canvas::tests::test_draw_rect_xor_toggles_corners_once ... ok
+test canvas::tests::test_draw_arc_endpoint ... ok
+test canvas::tests::test_draw_round_rect_outline ... ok
+test canvas::tests::injected_font_respects_empty_clip ... ok
+test canvas::tests::test_fill_arc_degenerate_width ... ok
+test canvas::tests::test_extreme_dimensions_terminate ... ok
+test canvas::tests::test_fill_arc_negative_sweep_is_clockwise ... ok
+test canvas::tests::test_fill_arc_quadrant ... ok
+test canvas::lbmp::tests::truncated_lbmp_returns_an_error ... ok
+test canvas::tests::test_fill_round_rect_corners_empty ... ok
+test canvas::tests::test_invert_rect_preserves_alpha ... ok
+test canvas::tests::test_pixel_operations_respect_clip_and_invert_the_selected_area ... ok
+test canvas::tests::injected_font_preserves_metrics_and_rasterization ... ok
+test canvas::tests::test_xor_mode_fill_rect_toggles_pixels ... ok
+test canvas::tests::test_xor_mode_rgb332_toggles_native_pixel ... ok
+test canvas::tests::test_xor_mode_transparent_source_is_noop ... ok
+test executor::tests::failed_task_preserves_sleeping_tasks_in_deadline_order ... ok
+test executor::tests::pending_tasks_only_repeat_within_a_tick_when_woken ... ok
+test executor::tests::test_failed_task_preserves_others ... ok
+test executor::tests::yields_give_other_tasks_a_turn_within_the_tick_budget ... ok
+test executor::tests::zero_duration_sleeps_and_newly_spawned_tasks_resume_in_the_same_tick ... ok
+test system::audio::tests::close_stops_playback_and_removes_the_handle ... ok
+test system::audio::tests::converts_smaf_events_to_timed_transport ... ok
+test system::audio::tests::replay_stops_previous_playback_before_starting_again ... ok
+test system::event_queue::tests::new_input_precedes_timers_and_notifications_without_reordering_them ... ok
+test system::event_queue::tests::prioritizes_input_and_coalesces_pending_redraws ... ok
+test system::file_system::tests::first_persistent_truncate_materializes_virtual_data ... ok
+test system::file_system::tests::first_persistent_write_materializes_virtual_prefix ... ok
+test system::file_system::tests::persistent_backend_exposes_short_writes_and_failed_truncation ... ok
+test text_layout::test::falls_back_to_character_boundaries_for_long_words ... ok
+test text_layout::test::preserves_explicit_newlines_and_prefers_word_boundaries ... ok
+test text_layout::test::preferred_width_does_not_split_short_words ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/system.rs (target/native-upstream-sync/debug/build/wie-backend/69fc0b9035d2f14a/out/system-69fc0b9035d2f14a)
+
+running 1 test
+test sleep_waits_from_the_call_time_after_task_work ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-core-arm/d6f7e67ebb5fe7cc/out/wie_core_arm-d6f7e67ebb5fe7cc)
+
+running 74 tests
+test aot::analysis::tests::branch_exchange_links_and_pc_sources_are_exact ... ok
+test aot::analysis::tests::branches_outside_snapshot_and_dynamic_exits_keep_exact_instruction ... ok
+test aot::analysis::tests::branch_displacements_and_pipeline_values_wrap_at_32_bits ... ok
+test aot::analysis::tests::call_return_continuations_share_the_source_region ... ok
+test aot::analysis::tests::arm_user_access_forms_share_single_transfer_addressing ... ok
+test aot::analysis::tests::arm_double_transfers_keep_pair_addressing_and_register_restrictions ... ok
+test aot::analysis::tests::arm_unconditional_space_accepts_only_blx_and_valid_prefetch_hints ... ok
+test aot::analysis::tests::arm_long_multiply_keeps_signed_accumulate_and_distinct_destinations ... ok
+test aot::analysis::tests::arm_multiple_transfers_preserve_modes_masks_and_base_alias_rules ... ok
+test aot::analysis::tests::calls_keep_continuations_without_discovering_callees_in_the_snapshot ... ok
+test aot::analysis::tests::arm_status_access_preserves_user_flags_and_system_control_frontiers ... ok
+test aot::analysis::tests::conditional_diamond_rejoins_one_shared_block ... ok
+test allocator::list::tests::test_double_free_returns_error ... ok
+test aot::analysis::tests::exceptions_newer_isa_and_unpredictable_encodings_stay_in_interpreter ... ok
+test allocator::list::tests::test_coalesce_adjacent_free_blocks ... ok
+test allocator::list::tests::test_corrupted_canary_returns_error ... ok
+test aot::analysis::tests::independently_reached_call_targets_and_static_exchanges_start_blocks ... ok
+test allocator::tests::allocation_status_tracks_bucket_and_list_allocations ... ok
+test aot::analysis::tests::memory_pc_loads_terminate_only_the_taken_path_and_word_stores_use_pc_plus_twelve ... ok
+test aot::analysis::tests::memory_width_sign_index_and_writeback_are_preserved ... ok
+test aot::analysis::tests::ordinary_alu_pc_writes_terminate_only_the_taken_path ... ok
+test aot::analysis::tests::pc_operands_are_pipeline_constants_and_thumb_literals_are_aligned ... ok
+test aot::analysis::tests::shifts_preserve_zero_encoding_and_register_amount_semantics ... ok
+test aot::analysis::tests::snapshot_reaches_before_entry_without_decoding_unreachable_bytes ... ok
+test aot::analysis::tests::thumb_call_pairs_have_one_size_four_instruction_and_no_suffix_entry ... ok
+test aot::analysis::tests::thumb_multiple_transfers_normalize_stack_and_listed_base_writeback ... ok
+test aot::analysis::tests::thumb_register_arithmetic_and_stack_adjustment ... ok
+test aot::analysis::tests::thumb_multiply_preserves_all_low_register_operands_and_sets_flags ... ok
+test aot::analysis::tests::unsupported_branch_path_keeps_the_supported_alternative ... ok
+test aot::decoder::tests::partial_instructions_remain_fallback_holes ... ok
+test aot::tests::raw_images_stream_into_one_module_with_exact_ownership ... ok
+test core::tests::double_result_reaches_guest_registers_in_low_high_word_order ... ok
+test core::tests::failed_arm_calls_preserve_fault_registers_and_stack ... ok
+test core::tests::nested_arm_calls_share_the_budget_and_keep_suspended_roots_visible ... ok
+test allocator::bucket::tests::test_allocator ... ok
+test aot::decoder::tests::unsupported_images_make_bounded_progress_without_ir ... ok
+test core::tests::saved_thread_contexts_are_accessible_while_the_engine_is_locked ... ok
+test core::tests::interrupt_stops_a_thread_waiting_in_host_code ... ok
+test core::tests::scheduler_locking_yields_without_resetting_the_instruction_budget ... ok
+test core::tests::ready_arm_threads_yield_and_allow_host_tasks_to_run ... ok
+test core::tests::synchronous_call_errors_restore_context_including_partial_argument_setup ... ok
+test core::tests::returning_arm_calls_do_not_reset_the_instruction_budget ... ok
+test core::tests::synchronous_call_rejects_debugger_thread_switching ... ok
+test core::tests::terminated_string_reads_use_normal_and_debug_engines ... ok
+test core::tests::synchronous_calls_restore_context_without_consuming_the_outer_budget ... ok
+test engine::arm32_cpu::tests::invalidated_regions_recompile_on_entry_without_blocking_other_code ... ok
+test engine::arm32_cpu::tests::memory_reads_wrap_at_the_last_guest_page ... ok
+test engine::arm32_cpu::tests::different_cpu_modes_and_jazelle_do_not_enter_system_translations ... ok
+test engine::arm32_cpu::tests::interpreter_handoff_and_backend_failure_preserve_progress_and_budget ... ok
+test engine::arm32_cpu::tests::run_reports_consumed_budget_at_yield_and_return_boundaries ... ok
+test engine::arm32_cpu::tests::preparation_waits_without_running_image_code ... ok
+test engine::arm32_cpu::tests::test_memory_basic ... ok
+test core::tests::yields_every_ten_thousand_instructions_across_svc ... ok
+test engine::arm32_cpu::tests::word_range_admission_checks_mapping_without_reading ... ok
+test aot::analysis::tests::instruction_and_block_limits_leave_dispatchable_boundaries ... ok
+test engine::arm32_cpu::tests::coprocessor_cache_maintenance_targets_regions_in_the_active_register_bank ... ok
+test core::tests::stepping_svc_waits_for_nested_handlers_and_preserves_breakpoints ... ok
+test engine::debugged_arm32_cpu::tests::breakpoint_steps_count_toward_the_svc_instruction_budget ... ok
+test engine::debugged_arm32_cpu::tests::shared_breakpoints_remain_installed_until_each_thread_steps ... ok
+test engine::debugged_arm32_cpu::tests::stepping_past_a_return_boundary_does_not_report_an_empty_step ... ok
+test engine::debugged_arm32_cpu::tests::stepping_svc_tracks_each_resumed_thread ... ok
+test engine::debugged_arm32_cpu::tests::test_arm_breakpoint_patch_and_restore ... ok
+test engine::debugged_arm32_cpu::tests::test_write_memory_preserves_trap_bytes ... ok
+test engine::debugged_arm32_cpu::tests::zero_budget_breakpoint_resumes_keep_the_pending_instruction_until_it_retires ... ok
+test gdb::dummy::tests::unavailable_transport_fails_before_any_guest_thread_exists ... ok
+test thread_wrapper::tests::scheduler_locking_keeps_other_thread_futures_stopped ... ok
+test aot::tests::analysis_limits_only_claim_emitted_instructions ... ok
+test engine::arm32_cpu::tests::native_code_changes_only_after_explicit_instruction_cache_invalidation ... ok
+test engine::arm32_cpu::tests::native_loops_and_interior_entries_run_without_interpreter_budget ... ok
+test engine::arm32_cpu::tests::native_branch_exchange_pc_loads_and_interpreter_handoffs_match ... ok
+test engine::arm32_cpu::tests::native_memory_transfers_preserve_completed_prefix ... ok
+test engine::arm32_cpu::tests::native_arithmetic_conditions_and_shifts_match_interpreter ... ok
+test gdb::tcp::tests::remote_step_actions_remain_bound_to_their_threads ... ok
+test gdb::tcp::tests::remote_sessions_read_threads_step_interrupt_and_reattach ... ok
+
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-core-arm-aot/a3802999ce059496/out/wie_core_arm_aot-a3802999ce059496)
+
+running 4 tests
+test cache::tests::artifact_roundtrip_rejects_truncation_and_incompatible_records ... ok
+test manifest::tests::cached_manifest_preserves_ranges_and_slot_order ... ok
+test tests::generated_code_frame_has_a_fixed_plain_data_layout ... ok
+test manifest::tests::cached_manifest_rejects_truncated_data_and_invalid_coverage ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-core-arm-native/42b50084ab54d7c6/out/wie_core_arm_native-42b50084ab54d7c6)
+
+running 9 tests
+test cache::tests::artifact_rejects_invalid_native_code_and_manifests_before_loading ... ok
+test cache::tests::identity_covers_images_compilation_limits_and_effective_isa ... ok
+test tests::module_owner_frees_unfinished_and_finalized_allocations ... ok
+test tests::malformed_register_fails_preparation_without_publishing_a_prefix ... ok
+test tests::dispatch_chains_regions_and_preserves_stops_and_faults ... ok
+test tests::preparation_runs_on_rayon_and_waits_for_completion_before_publication ... ok
+test codegen::tests::dead_flags_and_fixed_backedges_compile_for_both_host_isas ... ok
+test tests::preparation_preserves_exact_coverage_and_region_lifetimes ... ok
+test tests::persistent_preparation_restores_without_decoding_and_rebuilds_rejected_entries ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-core-arm-wasm/ad2a980344c0a547/out/wie_core_arm_wasm-ad2a980344c0a547)
+
+running 5 tests
+test codegen::tests::conditions_emit_direct_bit_comparisons ... ok
+test codegen::tests::immediate_shifts_emit_constant_values_and_preserve_dynamic_carry ... ok
+test codegen::tests::constant_alu_emits_folded_results_and_move_flags ... ok
+test tests::compiler_coalesces_across_yields_and_flushes_once_at_eof ... ok
+test tests::large_batches_compile_into_a_single_module ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-j2me/82779174b12dad31/out/wie_j2me-82779174b12dad31)
+
+running 9 tests
+test emulator::tests::new_press_receives_pending_releases_in_order ... ok
+test emulator::tests::paced_short_tap_keeps_its_press_through_a_game_step ... ok
+test emulator::tests::parses_midlet_icon_and_continued_manifest_value ... ok
+test emulator::tests::parses_utf8_midlet_metadata ... ok
+test emulator::tests::catalog_variants_can_isolate_storage_without_changing_suite_name ... ok
+test emulator::tests::uses_the_original_display_profile_for_known_stack_attack_suites ... ok
+test emulator::tests::recognizes_the_monochrome_stack_attack_jar_without_jad_properties ... ok
+test emulator::tests::jar_and_jad_use_midlet_name_for_storage ... ok
+test emulator::tests::archive_uses_jad_when_the_jar_has_no_entry_point ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/suite.rs (target/native-upstream-sync/debug/build/wie-j2me/517c0d10c63ccffe/out/suite-517c0d10c63ccffe)
+
+running 1 test
+test jad_suite_receives_input_while_startup_is_waiting_and_exits_cleanly ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-jvm-support/440648bf6b33cae3/out/wie_jvm_support-440648bf6b33cae3)
+
+running 8 tests
+test runtime::file::tests::virtual_archive_file_is_readable ... ok
+test runtime::file::tests::read_missing_file_returns_not_found ... ok
+test runtime::file::tests::path_aliases_resolve_to_same_file ... ok
+test runtime::file::tests::open_options_truncate_and_append_without_seeking ... ok
+test runtime::file::tests::traversal_path_rejected_when_reading ... ok
+test runtime::file::tests::virtual_archive_file_can_be_shadowed ... ok
+test runtime::file::tests::invalid_write_path_fails_during_creation ... ok
+test runtime::file::tests::writable_files_can_create_and_truncate ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-ktf/9b35ebca39163ebb/out/wie_ktf-9b35ebca39163ebb)
+
+running 18 tests
+test adf::tests::parse_bss_size_ok ... ok
+test adf::tests::parse_adf_crlf ... ok
+test adf::tests::parse_adf_full ... ok
+test adf::tests::parse_adf_display_size_variants ... ok
+test emulator::tests::switches_jvm_thread_context_between_tasks ... ok
+test runtime::java::jvm_support::class_instance::tests::field_reads_observe_guest_types_offsets_and_values ... ok
+test runtime::java::jvm_support::name::tests::full_names_borrow_parts_and_reread_guest_changes ... ok
+test runtime::java::jvm_support::test::test_class_loader_before_native_initialization ... ok
+test runtime::java::jvm_support::test::test_native_virtual_overrides ... ok
+test runtime::wipi_c::context::tests::indirect_allocations_clear_reused_payloads ... ok
+test runtime::wipi_c::user_memory::tests::arena_allocates_aligned_blocks_until_reset ... ok
+test runtime::wipi_c::tests::native_screen_flush_presents_guest_framebuffer ... ok
+test runtime::java::jvm_support::test::test_native_method_entry_points ... ok
+test runtime::java::jvm_support::test::test_non_native_method_through_native_entry ... ok
+test runtime::java::jvm_support::test::test_exception_class_matches_raw_class_and_vtable ... ok
+test runtime::java::jvm_support::test::test_native_gc_visitor_keeps_guest_references ... ok
+test runtime::java::jvm_support::test::test_jvm_support ... ok
+test runtime::wipi_c::context::tests::timer_fault_diagnostics_survive_java_exception_restoration ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/test_helloworld.rs (target/native-upstream-sync/debug/build/wie-ktf/06ccb5ea940b08a5/out/test_helloworld-06ccb5ea940b08a5)
+
+running 2 tests
+test test_unsupported_client_header ... ok
+test test_helloworld ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running unittests src/main.rs (target/native-upstream-sync/debug/build/wie-ktf-dump/e5e7a13f6aa3707e/out/wie_ktf_dump-e5e7a13f6aa3707e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-lgt/db7632aaccc9c0b5/out/wie_lgt-db7632aaccc9c0b5)
+
+running 21 tests
+test runtime::wipi_c::graphics::tests::context_normalization_applies_lgt_view_and_annunciator_coordinates ... ok
+test emulator::tests::parse_app_info_name ... ok
+test runtime::stdlib::tests::random_state_is_shared_by_system_clones_and_process_local ... ok
+test runtime::stdlib::tests::memory_and_string_imports_preserve_guest_bytes_across_chunks ... ok
+test runtime::stdlib::tests::strtol_import_parses_guest_numbers_and_reports_the_end_pointer ... ok
+test runtime::stdlib::tests::bounded_string_imports_use_guest_limits_and_arm_return_values ... ok
+test runtime::java::classes::net::wie::lgt_class_loader::tests::generated_class_lookup_includes_last_bucket ... ok
+test runtime::stdlib::tests::tokenization_resumes_in_guest_memory_and_accepts_changing_delimiters ... ok
+test runtime::stdlib::tests::allocation_imports_resize_guest_memory_and_preserve_failed_allocations ... ok
+test runtime::stdlib::tests::variadic_formatting_reads_only_consumed_guest_arguments ... ok
+test runtime::wipi_c::graphics::tests::presentation_centers_the_application_view_in_the_physical_display ... ok
+test emulator::tests::exception_frames_are_restored_per_thread ... ok
+test runtime::wipi_c::graphics::tests::display_properties_update_physical_display_state ... ok
+test runtime::wipi_c::graphics::tests::context_queries_write_values_and_exclusive_clip_bounds ... ok
+test runtime::wipi_c::graphics::tests::destroying_an_image_releases_its_guest_allocations ... ok
+test runtime::java::interface::tests::array_type_passes_array_creation_and_cast_check ... ok
+test runtime::java::jvm_support::method::tests::abstract_method_target_throws_abstract_method_error ... ok
+test runtime::wipi_c::graphics::tests::screen_geometry_is_stable_before_and_after_raw_pointer_access ... ok
+test runtime::java::jvm_support::method::tests::missing_database_record_is_translated_before_guest_unwind ... ok
+test runtime::wipi_c::tests::resource_calls_release_java_temporaries ... ok
+test runtime::wipi_c::context::tests::callback_fault_diagnostics_survive_java_exception_restoration ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/test_helloworld.rs (target/native-upstream-sync/debug/build/wie-lgt/19190318b1e2f878/out/test_helloworld-19190318b1e2f878)
+
+running 1 test
+test test_helloworld ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-midp/c4ca73ffb6c8f955/out/wie_midp-c4ca73ffb6c8f955)
+
+running 51 tests
+test classes::javax::microedition::lcdui::canvas::test::handset_profiles_translate_center_and_directional_keys_at_the_canvas_boundary ... ok
+test classes::javax::microedition::lcdui::choice_group::test::choice_group_inline_keys_report_boundaries_and_selection_changes_exactly ... ok
+test classes::javax::microedition::lcdui::alert::test::effective_commands_control_timeout_and_default_transitions ... ok
+test classes::javax::microedition::lcdui::choice_group::test::choice_interface_selection_survives_mutation ... ok
+test classes::javax::microedition::lcdui::alert::test::sole_application_command_fires_once_and_propagates_its_listener_exception ... ok
+test classes::javax::microedition::lcdui::display::test::queued_list_selection_requires_the_current_screen_and_listener ... ok
+test classes::javax::microedition::lcdui::display::test::hidden_and_attached_viewports_follow_live_decorations ... ok
+test classes::javax::microedition::lcdui::alert::test::indicator_replacement_is_atomic_restricted_and_releases_ownership ... ok
+test classes::javax::microedition::lcdui::choice_group::test::choice_group_popup_paints_closed_and_open_states_then_commits_or_cancels ... ok
+test classes::javax::microedition::lcdui::alert::test::queue_timers_reschedule_mutations_and_ignore_departed_alerts ... ok
+test classes::javax::microedition::lcdui::display::test::size_changed_coalesces_callback_decoration_mutation ... ok
+test classes::javax::microedition::lcdui::display::test::base_displayable_commands_use_direct_softkeys_and_ordered_options ... ok
+test classes::javax::microedition::lcdui::form::test::duplicate_effective_command_occurrences_dispatch_to_the_selected_owner ... ok
+test classes::javax::microedition::lcdui::form::test::focused_item_default_and_menu_commands_dispatch_to_the_item_listener ... ok
+test classes::javax::microedition::lcdui::display::test::implicit_list_scrolls_and_dispatches_the_focused_choice ... ok
+test classes::javax::microedition::lcdui::form::test::form_normalizes_focus_across_construction_and_item_mutations ... ok
+test classes::javax::microedition::lcdui::form::test::form_rejects_duplicate_ownership_and_releases_removed_items ... ok
+test classes::javax::microedition::lcdui::display::test::text_box_command_reads_host_edit_on_current_screen ... ok
+test classes::javax::microedition::lcdui::display::test::screen_paint_uses_content_coordinates_and_renders_chrome_bands ... ok
+test classes::javax::microedition::lcdui::form::test::form_scrolls_content_without_focusable_items ... ok
+test classes::javax::microedition::lcdui::alert::test::alert_renders_snapshots_indicator_updates_and_scrolls_overflow ... ok
+test classes::javax::microedition::lcdui::game::sprite::test::sprites_and_tiled_layers_paint_and_collide ... ok
+test classes::javax::microedition::lcdui::graphics::test::test_draw_rect_is_inclusive ... ok
+test classes::javax::microedition::lcdui::graphics::test::fill_triangle_respects_translation_and_clip ... ok
+test classes::javax::microedition::lcdui::alert::test::timed_alert_without_previous_screen_clears_the_backing_image ... ok
+test classes::javax::microedition::lcdui::graphics::test::test_clip_rect_intersects_in_translated_coords ... ok
+test classes::javax::microedition::lcdui::gauge::test::gauge_clamps_input_and_renders_value_and_focus ... ok
+test classes::javax::microedition::lcdui::graphics::test::test_draw_region_applies_transform_and_anchor ... ok
+test classes::javax::microedition::lcdui::graphics::test::test_draw_rgb_follows_translate ... ok
+test classes::javax::microedition::lcdui::graphics::test::test_graphics ... ok
+test classes::javax::microedition::lcdui::graphics::test::test_negative_clip_is_empty ... ok
+test classes::javax::microedition::m3g::render::tests::nearer_triangle_occludes_a_later_triangle ... ok
+test classes::javax::microedition::m3g::scene::tests::unpacks_a_compressed_section_and_checks_its_integrity ... ok
+test classes::javax::microedition::lcdui::image::tests::java_pixel_buffers_preserve_native_formats ... ok
+test classes::javax::microedition::lcdui::image::tests::image_can_be_constructed_without_pixel_data ... ok
+test classes::javax::microedition::lcdui::form::test::item_changes_and_commands_share_the_serial_callback_queue ... ok
+test classes::javax::microedition::lcdui::image::tests::lbmp_images_preserve_grayscale_and_transparency_when_drawn ... ok
+test classes::javax::microedition::lcdui::text_field::test::text_changes_enforce_capacity_and_constraints_before_replacing_contents ... ok
+test classes::javax::microedition::lcdui::image_item::test::image_item_uses_snapshots_alt_text_and_horizontal_layout ... ok
+test classes::javax::microedition::lcdui::image::tests::rgb_images_copy_pixels_and_validate_reads ... ok
+test classes::javax::microedition::lcdui::item::test::item_sizes_include_labels_wrap_text_and_honor_dimension_locks ... ok
+test classes::javax::microedition::media::manager::test::supported_content_types_match_player_creation ... ok
+test classes::javax::microedition::lcdui::string_item::test::string_item_renders_newlines_wrapping_appearance_focus_and_requested_font ... ok
+test classes::net::wie::event_queue::test::recurring_callback_waits_while_the_backend_queue_is_empty ... ok
+test classes::javax::microedition::rms::record_store::test::empty_records_can_be_updated_and_deleted ... ok
+test classes::net::wie::record_enumeration::tests::record_enumeration_filters_sorts_and_tracks_changes ... ok
+test classes::net::wie::event_queue::test::input_precedes_recurring_callbacks_and_pending_paint ... ok
+test classes::javax::microedition::lcdui::form::test::form_paints_items_at_their_allocated_width_and_alignment ... ok
+test classes::javax::microedition::lcdui::ticker::test::ticker_scrolls_on_the_current_screen_without_retaining_previous_screens ... ok
+test classes::javax::microedition::lcdui::canvas::test::canvas_and_game_canvas_fullscreen_preserve_paint_and_keys ... ok
+test classes::javax::microedition::lcdui::form::test::form_reveals_oversized_choice_groups_and_scrolls_the_final_element ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.88s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-midp-vendor/f11a89052e62fc0a/out/wie_midp_vendor-f11a89052e62fc0a)
+
+running 10 tests
+test classes::com::siemens::monochrome_game::tests::transparent_bitmaps_distinguish_white_from_transparency ... ok
+test classes::com::siemens::monochrome_game::tests::monochrome_frame_pacing_blocks_the_next_guest_blit_for_111_ms ... ok
+test classes::com::nokia::mid::ui::direct_utils::tests::direct_graphics_draws_into_mutable_image ... ok
+test classes::com::siemens::monochrome_game::tests::extended_image_retains_color_between_graphics_calls ... ok
+test classes::com::vodafone::tests::vodafone_encoder_writes_the_requested_offscreen_crop_as_png ... ok
+test classes::com::siemens::color_game::tests::color_game_layer_manager_paints_the_selected_sprite_frame ... ok
+test classes::com::siemens::monochrome_game::tests::sprites_use_set_mask_bits_and_paint_in_insertion_order ... ok
+test classes::com::siemens::lcdui::tests::siemens_form_passes_the_handset_direction_to_its_dispatcher ... ok
+test classes::com::nokia::mid::ui::full_canvas::tests::full_canvas_initializes_and_translates_key_events ... ok
+test classes::com::siemens::game::tests::static_melody_stop_stops_the_active_playback ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-skt/4cab25ee18d50ff7/out/wie_skt-4cab25ee18d50ff7)
+
+running 4 tests
+test emulator::tests::extracts_static_icon_from_wmr ... ok
+test emulator::tests::parse_msd_name ... ok
+test emulator::tests::extracts_static_icon_from_res_after_animation ... ok
+test emulator::tests::detects_plain_jar_referencing_skvm_classes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-skvm/b502bb02cf797958/out/wie_skvm-b502bb02cf797958)
+
+running 22 tests
+test classes::com::skt::m::math_fp::test::test_fixed_point_arithmetic ... ok
+test classes::com::skt::m::math_fp::test::test_large_fixed_point_values_preserve_raw_precision ... ok
+test classes::com::skt::m::progress_bar::test::test_value_and_max_value_enforce_documented_bounds ... ok
+test classes::com::xce::io::file_input_stream::tests::standard_streams_have_neutral_input_and_non_owning_output_close ... ok
+test classes::com::xce::io::x_file::tests::invalid_paths_and_unsupported_jar_selection_raise_io_exception ... ok
+test classes::com::skt::m::sms::test::documented_input_errors_raise_java_exceptions_and_preserve_the_listener ... ok
+test classes::com::skt::m::audio_system::test::audio_system_rejects_null_format_arguments ... ok
+test classes::com::skt::m::math_fp::test::test_parse_fp_string_reports_number_format_exception ... ok
+test classes::com::xce::io::file_input_stream::tests::append_mode_creates_a_missing_file ... ok
+test classes::com::skt::m::device::tests::device_operations_report_failures_and_browser_destroys_midlet_before_exit ... ok
+test classes::com::xce::io::file_input_stream::tests::stream_overloads_preserve_mark_skip_and_eof_behavior ... ok
+test classes::com::skt::m::graphics_2d::test::graphics_2d_raster_modes_clip_and_pixel_operations_use_the_target_canvas ... ok
+test classes::com::skt::m::graphics_2d::test::captured_lcd_region_is_an_independent_screen_snapshot ... ok
+test classes::com::xce::io::byte_to_char_euc_kr::test::euc_kr_conversion_preserves_offsets_pending_bytes_and_flush_state ... ok
+test classes::com::xce::io::x_file::tests::xfile_write_read_and_seek_round_trip ... ok
+test classes::com::xce::lcdui::x_display::tests::toolkit_graphics_survives_midlet_startup_and_refresh_preserves_pending_repaint ... ok
+test classes::com::xce::lcdui::toolkit::tests::split_string_returns_a_utf16_index_and_missing_images_throw_io_exception ... ok
+test classes::com::xce::lcdui::x_display::tests::image_regions_apply_modes_translation_clipping_and_overlap ... ok
+test classes::com::xce::io::x_file::tests::stream_constructors_validate_mode_and_resource_reset_restores_offset ... ok
+test classes::net::wie::wie_audio_clip::test::audio_clip_blocks_until_media_end_and_preserves_stopped_playback_across_replay ... ok
+test classes::com::xce::lcdui::x_text_field::tests::paint_uses_the_bounds_clip_and_restores_the_original_clip ... ok
+test classes::com::xce::lcdui::x_text_field::tests::text_state_input_limit_and_repaint_work_as_one_flow ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-util/68f6afef4806ec2b/out/wie_util-68f6afef4806ec2b)
+
+running 1 test
+test tests::terminated_string_reads_stop_at_the_reader_boundary ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/rust/lib.rs (target/native-upstream-sync/debug/build/wie-web/0a53b972795c545c/out/wie_web-0a53b972795c545c)
+
+running 2 tests
+test tests::delayed_first_browser_frame_does_not_deliver_an_immediate_repeat ... ok
+test host::tests::storage_requests_preserve_namespaces_offsets_and_empty_data ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-wipi-c/55bd4a18c30f17f1/out/wie_wipi_c-55bd4a18c30f17f1)
+
+running 23 tests
+test api::kernel::sprintf::test::test_long_specifiers ... ok
+test api::kernel::sprintf::test::test_width_and_zero_flag ... ok
+test api::im::tests::input_mode_queries_reuse_valid_guest_strings ... ok
+test api::graphics::tests::context_values_are_written_to_the_output_pointer ... ok
+test api::graphics::primitives::tests::drawing_primitives_write_the_guest_framebuffer ... ok
+test api::kernel::test::test_get_resource_euc_kr_roundtrip ... ok
+test api::kernel::sprintf::test::sprintf_formats_euc_kr_guest_strings_and_values ... ok
+test api::kernel::test::test_missing_resource_clears_size ... ok
+test api::graphics::tests::encoded_framebuffer_region_can_be_loaded_as_an_image ... ok
+test api::graphics::tests::png_images_blend_partial_alpha_with_native_pixels ... ok
+test api::graphics::tests::indexed_images_preserve_transparency_and_context_clipping ... ok
+test api::im::tests::typing_commits_one_character_per_press ... ok
+test api::fs::tests::file_cursor_and_persistence_are_independent_of_database_records ... ok
+test api::fs::tests::filesystem_overlay_is_independent_of_resources_and_rejects_invalid_paths ... ok
+test api::database::tests::fixed_records_persist_size_and_support_crud ... ok
+test api::graphics::tests::strings_are_positioned_at_the_requested_baseline ... ok
+test api::kernel::test::test_phone_number_properties ... ok
+test api::kernel::test::test_sprintk ... ok
+test api::kernel::test::timers_cancel_and_rearm_without_stale_callbacks ... ok
+test api::kernel::test::test_zero_size_memory ... ok
+test api::util::tests::ipv4_conversion_returns_network_order ... ok
+test api::uic::tests::text_field_edits_and_paints_guest_text ... ok
+test context::tests::convert_u64_splits_low_and_high_words ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/native-upstream-sync/debug/build/wie-wipi-java/3c13ff35799c0314/out/wie_wipi_java-3c13ff35799c0314)
+
+running 21 tests
+test classes::org::kwis::msp::lcdui::display::test::test_get_key_code ... ok
+test classes::org::kwis::msf::io::message::tests::message_retains_the_supplied_buffer ... ok
+test classes::org::kwis::msp::lcdui::graphics::test::test_get_pixel_reads_the_backing_image_and_follows_translation ... ok
+test classes::org::kwis::msp::db::data_base::test::test_delete_record_updates_count_and_translates_missing_ids ... ok
+test classes::org::kwis::msp::io::file::test::test_output_stream_rejects_read_only_and_closed_file ... ok
+test classes::org::kwis::msp::lcdui::graphics::test::test_copy_area ... ok
+test classes::org::kwis::msp::lcdui::graphics::test::test_null_text_and_font_arguments ... ok
+test classes::org::kwis::msp::db::data_base::test::test_database_metadata_and_record_selection ... ok
+test classes::org::kwis::msp::lcdui::card::test::test_card_repaint_translates_and_clamps ... ok
+test classes::org::kwis::msp::lcdui::card::test::test_card_state_and_validation ... ok
+test classes::org::kwis::msp::lcdui::graphics::test::test_alpha_stroke_xor_and_reset_state ... ok
+test classes::org::kwis::msp::lcdui::input_method_handler::tests::input_modes_respect_constructor_constraints ... ok
+test classes::org::kwis::msp::io::file::test::test_byte_io_tell_and_output_streams ... ok
+test classes::org::kwis::msp::lcdui::card::test::test_card_canvas_offsets_and_isolates_graphics_state ... ok
+test classes::org::kwis::msp::lcdui::image::test::test_mutability_and_region_draw ... ok
+test classes::org::kwis::msp::lcdui::display::test::delayed_callbacks_follow_deadlines_and_survive_gc ... ok
+test classes::org::kwis::msp::lcdui::card::test::test_card_stack_lifecycle_and_order ... ok
+test classes::org::kwis::msp::media::clip::test::test_volume_range_round_trip ... ok
+test classes::org::kwis::msp::media::player::test::test_clip_playback_reuses_player_until_buffer_replacement ... ok
+test classes::org::kwis::msp::lcdui::jlet::test::destroy_app_runs_once_when_it_notifies_destroyed ... ok
+test classes::org::kwis::msp::lwc::shell_component::test::shell_component_paints_and_receives_keys_through_its_card ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests test_utils
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_app_platform
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_backend
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_core_arm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_core_arm_aot
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_core_arm_native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_core_arm_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_j2me
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_jvm_support
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_ktf
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_lgt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_midp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_midp_vendor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_skt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_skvm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_util
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_wipi_c
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wie_wipi_java
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

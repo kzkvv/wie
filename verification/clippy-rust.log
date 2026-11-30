@@ -1,0 +1,17 @@
+info: downloading component clippy
+    Checking wie-web v0.2.35 (/work/wie-web)
+    Checking wie-j2me v0.2.35 (/work/wie-j2me)
+    Checking wie-lgt v0.2.35 (/work/wie-lgt)
+    Checking wie-skt v0.2.35 (/work/wie-skt)
+    Checking wie-backend v0.2.35 (/work/wie-backend)
+    Checking wie-jvm-support v0.2.35 (/work/wie-jvm-support)
+    Checking wie-ktf v0.2.35 (/work/wie-ktf)
+    Checking wie-midp-vendor v0.2.35 (/work/wie-midp-vendor)
+    Checking wie-midp v0.2.35 (/work/wie-midp)
+    Checking wie-wipi-java v0.2.35 (/work/wie-wipi-java)
+    Checking wie-skvm v0.2.35 (/work/wie-skvm)
+    Checking test-utils v0.2.35 (/work/test-utils)
+    Checking wie-core-arm-native v0.2.35 (/work/wie-core-arm-native)
+    Checking wie-core-arm-aot v0.2.35 (/work/wie-core-arm-aot)
+    Checking wie-util v0.2.35 (/work/wie-util)
+    Finished `dev` profile [unoptimized] target(s) in 12.20s
