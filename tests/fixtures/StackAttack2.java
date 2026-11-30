@@ -67,10 +67,17 @@ public final class StackAttack2 extends MIDlet implements com.siemens.mp.io.Conn
                 if (!playing) return;
                 if (key == -12) {
                     notifyDestroyed();
-                } else if (key == -61 || key == -62 || key == -26) {
-                    color = key == -61 ? 0xa02040 : key == -62 ? 0x208040 : 0xd0a020;
-                    repaint();
+                    return;
                 }
+                switch (key) {
+                    case -59: color = 0x8040a0; break;
+                    case -60: color = 0x2090a0; break;
+                    case -61: color = 0xa02040; break;
+                    case -62: color = 0x208040; break;
+                    case -26: color = 0xd0a020; break;
+                    default: return;
+                }
+                repaint();
             }
         };
         screen.setFullScreenMode(true);

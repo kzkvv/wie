@@ -94,7 +94,7 @@ def texel_png():
         return pack(">I", len(payload)) + kind + payload + pack(">I", crc32(kind + payload))
     return (b"\x89PNG\r\n\x1a\n"
             + chunk(b"IHDR", pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
-            + chunk(b"IDAT", compress(bytes([0, 32, 80, 160])))
+            + chunk(b"IDAT", compress(bytes([0, 232, 96, 40])))
             + chunk(b"IEND", b""))
 
 
@@ -110,16 +110,23 @@ def splash_scene():
     def base(object_id):
         return pack("<III", object_id, 0, 0)
 
-    # A world with an identity camera and a blue background, with no game assets.
+    # An orthographic camera looking at a triangle textured by a sibling PNG.
     node = pack("<BBBBBIB", 0, 0, 1, 1, 255, 0xFFFFFFFF, 0)
-    background = obj(4, base(1) + bytes([32, 80, 160, 255]) + bytes(23) + b"\x01")
-    camera = obj(5, base(2) + node + pack("<Bffff", 49, 2, 1, 1, 10))
-    world = obj(22, base(3) + node + pack("<IIII", 1, 3, 3, 2))
-    scene = background + camera + world
+    image = obj(255, b"texel.png\x00")  # Object index 2, after the file header.
+    background = obj(4, base(3) + bytes([32, 80, 160, 255]) + bytes(23) + b"\x01")
+    camera = obj(5, base(4) + node + pack("<Bffff", 49, 2, 1, 1, 10))
+    positions = obj(20, base(5) + pack("<BBBH9b", 1, 3, 0, 3, -3, -3, -8, 3, -3, -8, 0, 3, -8))
+    vertices = obj(21, base(6) + bytes([255] * 4) + pack("<IffffIII", 5, 0, 0, 0, 0.25, 0, 0, 0))
+    strip = obj(11, base(7) + pack("<BBII", 1, 0, 1, 3))
+    texture = obj(17, base(8) + pack("<BBI3BBBB", 0, 0, 2, 0, 0, 0, 228, 241, 241))
+    appearance = obj(3, base(9) + pack("<BIIIIII", 255, 0, 0, 0, 0, 1, 8))
+    mesh = obj(14, base(10) + node + pack("<IIII", 6, 1, 7, 9))
+    world = obj(22, base(11) + node + pack("<IIIII", 2, 4, 10, 4, 3))
+    scene = background + camera + positions + vertices + strip + texture + appearance + mesh + world
     magic = b"\xabJSR184\xbb\r\n\x1a\n"
-    objects = section(scene, compressed=True)
+    objects = section(image) + section(scene, compressed=True)
     def header(file_size):
-        return section(obj(0, pack("<BB?II", 1, 0, False, file_size, len(scene)) + b"WIE test\x00"))
+        return section(obj(0, pack("<BB?II", 1, 0, True, file_size, len(image) + len(scene)) + b"WIE test\x00"))
     return magic + header(len(magic) + len(header(0)) + len(objects)) + objects
 
 

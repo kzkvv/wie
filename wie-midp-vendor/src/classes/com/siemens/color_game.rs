@@ -182,3 +182,79 @@ impl LayerManager {
             .await
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use alloc::boxed::Box;
+
+    use test_utils::run_jvm_test;
+
+    use super::*;
+
+    #[test]
+    fn color_game_layer_manager_paints_the_selected_sprite_frame() {
+        run_jvm_test(Box::new([wie_midp::get_protos().into(), crate::get_protos().into()]), |jvm| async move {
+            let image_class = "javax/microedition/lcdui/Image";
+            let mut pixels = jvm.instantiate_array("I", 2).await?;
+            let red = 0xffff0000_u32;
+            let green = 0xff00ff00_u32;
+            jvm.store_array(&mut pixels, 0, [red as i32, green as i32]).await?;
+            let atlas: ClassInstanceRef<Image> = jvm
+                .invoke_static(
+                    image_class,
+                    "createRGBImage",
+                    "([IIIZ)Ljavax/microedition/lcdui/Image;",
+                    (pixels, 2, 1, true),
+                )
+                .await?;
+            let sprite_class = "com/siemens/mp/color_game/Sprite";
+            let manager_class = "com/siemens/mp/color_game/LayerManager";
+            let manager = jvm.new_class(manager_class, "()V", ()).await?;
+            let front = jvm
+                .new_class(sprite_class, "(Ljavax/microedition/lcdui/Image;II)V", (atlas.clone(), 1, 1))
+                .await?;
+            let back = jvm
+                .new_class(sprite_class, "(Ljavax/microedition/lcdui/Image;II)V", (atlas, 1, 1))
+                .await?;
+            jvm.invoke_virtual::<_, ()>(&front, sprite_class, "setFrame", "(I)V", (1,)).await?;
+            for sprite in [&front, &back] {
+                jvm.invoke_virtual::<_, ()>(sprite, sprite_class, "setPosition", "(II)V", (1, 0)).await?;
+                jvm.invoke_virtual::<_, ()>(
+                    &manager,
+                    manager_class,
+                    "append",
+                    "(Lcom/siemens/mp/color_game/Layer;)V",
+                    (sprite.clone(),),
+                )
+                .await?;
+            }
+            let target: ClassInstanceRef<Image> = jvm
+                .invoke_static(image_class, "createImage", "(II)Ljavax/microedition/lcdui/Image;", (4, 1))
+                .await?;
+            let graphics: ClassInstanceRef<Graphics> = jvm
+                .invoke_virtual(&target, image_class, "getGraphics", "()Ljavax/microedition/lcdui/Graphics;", ())
+                .await?;
+
+            // The front sprite selects green from the atlas. Hiding it exposes the red sprite behind it.
+            for (visible, expected) in [(true, (0, 255, 0)), (false, (255, 0, 0))] {
+                jvm.invoke_virtual::<_, ()>(&front, sprite_class, "setVisible", "(Z)V", (visible,))
+                    .await?;
+                jvm.invoke_virtual::<_, ()>(
+                    &manager,
+                    manager_class,
+                    "paint",
+                    "(Ljavax/microedition/lcdui/Graphics;II)V",
+                    (graphics.clone(), 1, 0),
+                )
+                .await?;
+                let image = Image::image(&jvm, &target).await?;
+                let sprite_pixel = image.get_pixel(2, 0);
+                assert_eq!((sprite_pixel.r, sprite_pixel.g, sprite_pixel.b), expected);
+                let edge = image.get_pixel(1, 0);
+                assert_eq!((edge.r, edge.g, edge.b), (255, 255, 255));
+            }
+            Ok(())
+        })
+        .unwrap();
+    }
+}

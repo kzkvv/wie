@@ -27,8 +27,12 @@ fn jad_suite_receives_input_while_startup_is_waiting_and_exits_cleanly() {
     let platform = TestPlatform::with_paint_handler({
         let frames = frames.clone();
         move |image| {
-            let pixel = image.get_pixel(0, 0);
-            frames.lock().unwrap().push((image.width(), image.height(), [pixel.r, pixel.g, pixel.b]));
+            let (width, height) = (image.width(), image.height());
+            let pixels = [(0, 0), (width as i32 / 2, height as i32 / 2)].map(|(x, y)| {
+                let pixel = image.get_pixel(x, y);
+                [pixel.r, pixel.g, pixel.b]
+            });
+            frames.lock().unwrap().push((width, height, pixels));
         }
     })
     .on_event({
@@ -44,20 +48,26 @@ fn jad_suite_receives_input_while_startup_is_waiting_and_exits_cleanly() {
     let (title, _) = J2MEEmulator::archive_metadata(&files).unwrap().unwrap();
     assert_eq!(title, "WIE Probe");
     let mut emulator = J2MEEmulator::from_archive(Box::new(platform), files, Options::default()).unwrap();
-    let painted = |color| frames.lock().unwrap().contains(&(101, 64, color));
+    let painted = |pixels| frames.lock().unwrap().contains(&(101, 64, pixels));
 
-    // The fixture checks the JAD argument and reads a bundled resource before painting the splash.
-    tick_until(&mut emulator, "splash shown from startApp", || painted([0x20, 0x50, 0xa0]));
+    // The texture is a relative external PNG in a scene loaded by an absolute JAR path.
+    let blue = [32, 80, 160];
+    let orange = [232, 96, 40];
+    tick_until(&mut emulator, "textured M3G splash shown from startApp", || painted([blue, orange]));
     emulator.handle_event(Event::Keydown(KeyCode::RIGHT));
     tick_until(&mut emulator, "menu shown after the Siemens key was delivered during startup", || {
-        painted([0x26, 0x37, 0x46])
+        frames
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|&(width, height, [corner, _])| (width, height, corner) == (101, 64, [0x26, 0x37, 0x46]))
     });
     emulator.handle_event(Event::Keydown(KeyCode::OK));
     tick_until(&mut emulator, "another game frame after selecting the menu", || {
-        frames.lock().unwrap().last() == Some(&(101, 64, [0x20, 0x50, 0xa0]))
+        frames.lock().unwrap().last() == Some(&(101, 64, [blue; 2]))
     });
     emulator.handle_event(Event::Keydown(KeyCode::LEFT));
-    tick_until(&mut emulator, "active game received the Siemens left key", || painted([0xa0, 0x20, 0x40]));
+    tick_until(&mut emulator, "active game received the Siemens left key", || painted([[160, 32, 64]; 2]));
     emulator.handle_event(Event::Keydown(KeyCode::RIGHT_SOFT_KEY));
     tick_until(&mut emulator, "MIDlet requested platform exit", || exited.load(Ordering::Relaxed));
 }

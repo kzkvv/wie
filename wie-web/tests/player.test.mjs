@@ -75,30 +75,51 @@ async function openPlayer() {
   return page;
 }
 
-async function gameFrame(page, expected) {
+async function gameFrame(page, expected, texture = null) {
   try {
-    await page.waitForFunction((rgb) => {
+    await page.waitForFunction(({ expected, texture }) => {
       const canvas = document.querySelector("#canvas");
+      if (canvas.width !== 101 || canvas.height !== 64) return false;
       const context = canvas.getContext("2d");
-      const corners = [[0, 0], [canvas.width - 1, canvas.height - 1]];
-      return canvas.width === 101 && canvas.height === 64 && corners.every(([x, y]) => {
-        const data = context.getImageData(x, y, 1, 1).data;
-        // Browser color conversion can round an opaque channel by one unit.
-        return rgb.every((value, index) => Math.abs(data[index] - value) <= 2) && data[3] === 255;
-      });
-    }, expected);
+      // Browser color conversion can round an opaque channel by one unit.
+      const matches = (pixels, offset, rgb) => pixels[offset + 3] === 255
+        && rgb.every((value, index) => Math.abs(pixels[offset + index] - value) <= 2);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      if (texture) {
+        const center = (32 * canvas.width + 50) * 4;
+        return matches(pixels, 0, expected) && matches(pixels, pixels.length - 4, expected) && matches(pixels, center, texture);
+      }
+      // A previous menu or splash can leave stale pixels anywhere in a resized frame.
+      for (let offset = 0; offset < pixels.length; offset += 4) {
+        if (!matches(pixels, offset, expected)) return false;
+      }
+      return true;
+    }, { expected, texture });
   } catch (error) {
-    const frame = await page.locator("#canvas").evaluate((canvas) => [
-      canvas.width, canvas.height, ...canvas.getContext("2d").getImageData(0, 0, 1, 1).data,
-    ]);
-    throw new Error(`Expected RGB ${expected} on 101×64, got ${frame}. Dialogs: ${dialogsByPage.get(page).join(" | ")}`, { cause: error });
+    const frame = await page.locator("#canvas").evaluate((canvas, rgb) => {
+      const { width, height } = canvas;
+      const context = canvas.getContext("2d");
+      const color = (x, y) => [...context.getImageData(x, y, 1, 1).data];
+      const frame = { width, height, corner: color(0, 0), center: color(width >> 1, height >> 1) };
+      if (!rgb || width !== 101 || height !== 64) return frame;
+      const pixels = context.getImageData(0, 0, width, height).data;
+      for (let offset = 0; offset < pixels.length; offset += 4) {
+        if (pixels[offset + 3] !== 255 || rgb.some((value, channel) => Math.abs(pixels[offset + channel] - value) > 2)) {
+          const pixel = offset / 4;
+          frame.firstMismatch = { x: pixel % width, y: Math.floor(pixel / width), rgba: [...pixels.slice(offset, offset + 4)] };
+          break;
+        }
+      }
+      return frame;
+    }, texture ? null : expected);
+    throw new Error(`Expected RGB ${expected} on 101×64${texture ? ` with texture ${texture}` : ""}, got ${JSON.stringify(frame)}. Dialogs: ${dialogsByPage.get(page).join(" | ")}`, { cause: error });
   }
 }
 
 async function launch(page, title) {
   const card = page.getByRole("button", { name: new RegExp(title) });
   await card.click();
-  await gameFrame(page, [32, 80, 160]); // A splash that waits for input inside startApp.
+  await gameFrame(page, [32, 80, 160], [232, 96, 40]); // The textured splash awaits input inside startApp.
   await page.waitForFunction(() => document.querySelector("#player-view").getAttribute("aria-busy") === "false");
   await page.keyboard.press("ArrowRight");
 }
@@ -130,10 +151,15 @@ test("catalog variants keep separate saves while accepting keyboard and keypad i
       await page.waitForFunction(() => document.querySelector("#canvas").width === 176);
       await page.keyboard.press("Enter");
       await gameFrame(page, [32, 80, 160]);
-      await page.keyboard.press("a");
-      await gameFrame(page, [160, 32, 64]);
-      await page.keyboard.press("ArrowRight");
-      await gameFrame(page, [32, 128, 64]);
+      for (const [key, color] of [
+        ["a", [160, 32, 64]], ["ArrowRight", [32, 128, 64]],
+        ["ArrowLeft", [160, 32, 64]], ["d", [32, 128, 64]],
+        ["w", [128, 64, 160]], ["ArrowDown", [32, 144, 160]],
+        ["ArrowUp", [128, 64, 160]], ["s", [32, 144, 160]],
+      ]) {
+        await page.keyboard.press(key);
+        await gameFrame(page, color);
+      }
       await page.locator('button[data-key="OK"]').click();
       await gameFrame(page, [208, 160, 32]);
       await page.locator('button[data-key="SOFT2"]').click();
