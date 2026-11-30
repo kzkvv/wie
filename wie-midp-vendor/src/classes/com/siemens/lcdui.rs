@@ -45,7 +45,7 @@ impl Form {
         jvm.put_field(&mut this, FORM, "keyDispatcher", DISPATCHER_FIELD, dispatcher).await
     }
 
-    #[method]
+    #[method(protected)]
     async fn handle_key_event(jvm: &Jvm, _: &mut WieJvmContext, this: ClassInstanceRef<Self>, event: i32, code: i32) -> JvmResult<()> {
         if matches!(
             KeyboardEventType::from_raw(event),
@@ -133,5 +133,69 @@ impl Resource {
     #[method(public, static)]
     async fn get_center_key_icon(_: &Jvm, _: &mut WieJvmContext, _: i32) -> JvmResult<JavaChar> {
         Ok(JavaChar::from(0_u16))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use alloc::boxed::Box;
+
+    use jvm::runtime::JavaLangString;
+    use test_utils::run_jvm_test;
+
+    use super::*;
+
+    #[java_class(name = "test/SiemensDispatcher", implements("com/siemens/mp/lcdui/KeyDispatcher"), public)]
+    struct RecordingDispatcher {
+        #[field(public)]
+        key: i32,
+    }
+
+    #[java_methods]
+    impl RecordingDispatcher {
+        #[method(public)]
+        async fn key_event(jvm: &Jvm, _: &mut WieJvmContext, mut this: ClassInstanceRef<Self>, key: i32) -> JvmResult<bool> {
+            jvm.put_field(&mut this, "test/SiemensDispatcher", "key", "I", key).await?;
+            Ok(true)
+        }
+    }
+
+    #[test]
+    fn siemens_form_passes_the_handset_direction_to_its_dispatcher() {
+        run_jvm_test(
+            Box::new([
+                wie_midp::get_protos().into(),
+                crate::get_protos().into(),
+                [RecordingDispatcher::as_proto()].into(),
+            ]),
+            |jvm| async move {
+                let class = "javax/microedition/lcdui/Display";
+                let display = jvm.new_class(class, "()V", ()).await?;
+                let title = JavaLangString::from_rust_string(&jvm, "Character selection").await?;
+                let form = jvm.new_class(FORM, "(Ljava/lang/String;)V", (title,)).await?;
+                let dispatcher = jvm.instantiate_class("test/SiemensDispatcher").await?;
+                jvm.invoke_virtual::<_, ()>(
+                    &form,
+                    FORM,
+                    "setKeyDispatcher",
+                    "(Lcom/siemens/mp/lcdui/KeyDispatcher;)V",
+                    (dispatcher.clone(),),
+                )
+                .await?;
+                jvm.invoke_virtual::<_, ()>(&display, class, "setCurrent", "(Ljavax/microedition/lcdui/Displayable;)V", (form,))
+                    .await?;
+                jvm.invoke_virtual::<_, ()>(
+                    &display,
+                    class,
+                    "handleKeyEvent",
+                    "(II)V",
+                    (KeyboardEventType::KeyPressed as i32, MIDPKeyCode::RIGHT as i32),
+                )
+                .await?;
+                assert_eq!(jvm.get_field::<i32>(&dispatcher, "test/SiemensDispatcher", "key", "I").await?, -62);
+                Ok(())
+            },
+        )
+        .unwrap();
     }
 }
