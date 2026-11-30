@@ -271,15 +271,8 @@ impl WieWeb {
         let millis = self.host.as_ref().map_or_else(js_sys::Date::now, WasmHost::now);
 
         for (key, repeat_at) in self.key_events.iter_mut() {
-            // The first repeat starts after the emulator has had a tick to see
-            // the press, even when the browser delayed the next animation frame.
-            let Some(deadline) = *repeat_at else {
-                *repeat_at = Some(millis + 350.0);
-                continue;
-            };
-            if millis >= deadline {
+            if key_repeat_due(repeat_at, millis) {
                 self.emulator.handle_event(Event::Keyrepeat(*key));
-                *repeat_at = Some(millis + 100.0);
             }
         }
 
@@ -302,6 +295,34 @@ impl WieWeb {
         self.key_events.remove(&key);
 
         Ok(())
+    }
+}
+
+fn key_repeat_due(repeat_at: &mut Option<f64>, millis: f64) -> bool {
+    // Start the first interval when the emulator first gets a tick for the press.
+    let Some(deadline) = *repeat_at else {
+        *repeat_at = Some(millis + 350.0);
+        return false;
+    };
+    if millis >= deadline {
+        *repeat_at = Some(millis + 100.0);
+        return true;
+    }
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::key_repeat_due;
+
+    #[test]
+    fn delayed_first_browser_frame_does_not_deliver_an_immediate_repeat() {
+        let mut repeat_at = None; // A press is queued before the browser can run a frame.
+        assert!(!key_repeat_due(&mut repeat_at, 1_000.0));
+        assert!(!key_repeat_due(&mut repeat_at, 1_349.0));
+        assert!(key_repeat_due(&mut repeat_at, 1_350.0));
+        assert!(!key_repeat_due(&mut repeat_at, 1_449.0));
+        assert!(key_repeat_due(&mut repeat_at, 1_450.0));
     }
 }
 

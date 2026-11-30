@@ -710,6 +710,48 @@ mod test {
     }
 
     #[test]
+    fn handset_profiles_translate_center_and_directional_keys_at_the_canvas_boundary() -> Result<()> {
+        run_jvm_test(Box::new([get_protos().into(), [RecordingCanvas::as_proto()].into()]), |jvm| async move {
+            let canvas_class = "javax/microedition/lcdui/TestRecordingCanvas";
+            let display_class = "javax/microedition/lcdui/Display";
+            let display = jvm.new_class(display_class, "()V", ()).await?;
+            let canvas = jvm.new_class(canvas_class, "()V", ()).await?;
+            jvm.invoke_virtual::<_, ()>(
+                &display,
+                display_class,
+                "setCurrent",
+                "(Ljavax/microedition/lcdui/Displayable;)V",
+                (canvas.clone(),),
+            )
+            .await?;
+            for (profile, confirm, right) in [
+                (super::CanvasKeyProfile::Siemens, -26, -62),
+                (super::CanvasKeyProfile::Lg, -5, -4),
+                (super::CanvasKeyProfile::Standard, MIDPKeyCode::FIRE as i32, MIDPKeyCode::RIGHT as i32),
+            ] {
+                Canvas::set_key_profile(&jvm, profile).await?;
+                for (physical, handset, action) in [(MIDPKeyCode::FIRE, confirm, 8), (MIDPKeyCode::RIGHT, right, 5)] {
+                    jvm.invoke_virtual::<_, ()>(
+                        &display,
+                        display_class,
+                        "handleKeyEvent",
+                        "(II)V",
+                        (KeyboardEventType::KeyPressed as i32, physical as i32),
+                    )
+                    .await?;
+                    assert_eq!(jvm.get_field::<i32>(&canvas, canvas_class, "pressed", "I").await?, handset);
+                    assert_eq!(
+                        jvm.invoke_virtual::<_, i32>(&canvas, super::CLASS, "getGameAction", "(I)I", (handset,))
+                            .await?,
+                        action,
+                    );
+                }
+            }
+            Ok(())
+        })
+    }
+
+    #[test]
     fn canvas_and_game_canvas_fullscreen_preserve_paint_and_keys() -> Result<()> {
         run_jvm_test(
             Box::new([get_protos().into(), [RecordingCanvas::as_proto(), RecordingGameCanvas::as_proto()].into()]),

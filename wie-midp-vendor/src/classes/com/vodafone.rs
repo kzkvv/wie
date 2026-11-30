@@ -61,3 +61,53 @@ impl ImageEncoder {
         Ok(bytes.into())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use alloc::boxed::Box;
+
+    use test_utils::run_jvm_test;
+    use wie_backend::canvas::decode_image;
+
+    use super::*;
+
+    #[test]
+    fn vodafone_encoder_writes_the_requested_offscreen_crop_as_png() {
+        run_jvm_test(Box::new([wie_midp::get_protos().into(), crate::get_protos().into()]), |jvm| async move {
+            let mut pixels = jvm.instantiate_array("I", 4).await?;
+            let colors = [0xffffffff_u32, 0xffff0000, 0xff00ff00, 0x400000ff].map(|color| color as i32);
+            jvm.store_array(&mut pixels, 0, colors).await?;
+            let image: ClassInstanceRef<Image> = jvm
+                .invoke_static(
+                    "javax/microedition/lcdui/Image",
+                    "createRGBImage",
+                    "([IIIZ)Ljavax/microedition/lcdui/Image;",
+                    (pixels, 2, 2, true),
+                )
+                .await?;
+            let encoder: ClassInstanceRef<ImageEncoder> = jvm
+                .invoke_static(CLASS, "createEncoder", "(I)Lcom/vodafone/util/ImageEncoder;", (0,))
+                .await?;
+            let encoded: ClassInstanceRef<Array<i8>> = jvm
+                .invoke_virtual(
+                    &encoder,
+                    CLASS,
+                    "encodeOffscreen",
+                    "(Ljavax/microedition/lcdui/Image;IIII)[B",
+                    (image, 1, 0, 1, 2),
+                )
+                .await?;
+            let mut data = alloc::vec![0_u8; jvm.array_length(&encoded).await?];
+            jvm.array_raw_buffer(&encoded).await?.read(0, &mut data)?;
+            assert!(data.starts_with(b"\x89PNG\r\n\x1a\n"));
+            let crop = decode_image(&data).unwrap();
+            assert_eq!((crop.width(), crop.height()), (1, 2));
+            let top = crop.get_pixel(0, 0);
+            let bottom = crop.get_pixel(0, 1);
+            assert_eq!((top.r, top.g, top.b, top.a), (255, 0, 0, 255));
+            assert_eq!((bottom.r, bottom.g, bottom.b, bottom.a), (0, 0, 255, 64));
+            Ok(())
+        })
+        .unwrap();
+    }
+}

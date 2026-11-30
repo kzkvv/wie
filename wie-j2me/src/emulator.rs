@@ -471,14 +471,18 @@ mod tests {
 
     #[test]
     fn uses_the_original_display_profile_for_known_stack_attack_suites() {
-        for (class, vendor, version, size, monochrome) in [
-            ("StackAttack2", "Mobile Scope AG", "1.08", (101, 80), false),
-            ("StackAttack2.StackAttack2", "Siemens AG", "1.01", (101, 64), true),
-            ("StackAttack2.StackAttack2", "Siemens AG", "1.61 / SLG 01", (101, 64), true),
-            ("StackAttackIso", "www.handy-games.com GmbH", "1.0", (132, 176), false),
-            ("StackAttack2", "Another vendor", "1.08", (320, 240), false),
+        for (class, vendor, version, description, size, monochrome) in [
+            ("StackAttack2", "Mobile Scope AG", "1.08", "", (101, 80), false),
+            ("StackAttack2.StackAttack2", "Siemens AG", "1.01", "", (101, 64), true),
+            ("StackAttack2.StackAttack2", "Siemens AG", "1.61 / SLG 01", "", (101, 64), true),
+            ("StackAttackIso", "www.handy-games.com GmbH", "1.0", "", (132, 176), false),
+            ("StackAttack4", "www.handy-games.com GmbH", "2.4", "LG3", (132, 176), false),
+            ("StackAttack4", "www.handy-games.com GmbH", "2.5", "LG91", (320, 240), false),
+            ("StackAttack2", "Another vendor", "1.08", "", (320, 240), false),
         ] {
-            let jad = alloc::format!("MIDlet-1: Stack Attack, , {class}\nMIDlet-Vendor: {vendor}\nMIDlet-Version: {version}\n");
+            let jad = alloc::format!(
+                "MIDlet-1: Stack Attack, , {class}\nMIDlet-Vendor: {vendor}\nMIDlet-Version: {version}\nMIDlet-Description: {description}\n"
+            );
             let emulator = J2MEEmulator::from_jad_jar(
                 Box::new(TestPlatform::new()),
                 jad.into_bytes(),

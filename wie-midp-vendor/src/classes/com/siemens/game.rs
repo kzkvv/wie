@@ -194,3 +194,45 @@ impl Melody {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    extern crate std;
+
+    use alloc::{boxed::Box, sync::Arc, vec::Vec};
+    use std::sync::Mutex;
+
+    use test_utils::{TestPlatform, run_jvm_test_with_system};
+    use wie_backend::AudioCommand;
+
+    use super::*;
+
+    #[test]
+    fn static_melody_stop_stops_the_active_playback() {
+        let audio = Arc::new(Mutex::new(Vec::new()));
+        let platform = TestPlatform::new().with_audio_handler({
+            let audio = audio.clone();
+            move |event| audio.lock().unwrap().push(event)
+        });
+        run_jvm_test_with_system(
+            Box::new([wie_midp::get_protos().into(), crate::get_protos().into()]),
+            Box::new(platform),
+            move |jvm, _| async move {
+                let composer = jvm.new_class(COMPOSER, "()V", ()).await?;
+                jvm.invoke_virtual::<_, ()>(&composer, COMPOSER, "appendNote", "(II)V", (60, 3)).await?;
+                let melody: ClassInstanceRef<Melody> = jvm
+                    .invoke_virtual(&composer, COMPOSER, "getMelody", "()Lcom/siemens/mp/game/Melody;", ())
+                    .await?;
+                jvm.invoke_virtual::<_, ()>(&melody, MELODY, "play", "()V", ()).await?;
+                jvm.invoke_static::<_, ()>(MELODY, "stop", "()V", ()).await?;
+                let events = audio.lock().unwrap();
+                let [AudioCommand::Play { handle: playing, .. }, AudioCommand::Stop { handle: stopped }] = events.as_slice() else {
+                    panic!("Expected one play and one stop command");
+                };
+                assert_eq!(playing, stopped);
+                Ok(())
+            },
+        )
+        .unwrap();
+    }
+}

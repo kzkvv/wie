@@ -261,9 +261,10 @@ impl GraphicObjectManager {
 
 #[cfg(test)]
 mod tests {
-    use alloc::{boxed::Box, vec, vec::Vec};
+    use alloc::{boxed::Box, sync::Arc, vec, vec::Vec};
+    use core::sync::atomic::{AtomicUsize, Ordering};
 
-    use test_utils::run_jvm_test;
+    use test_utils::{TestClock, TestPlatform, run_jvm_test, run_jvm_test_with_system};
 
     use super::*;
 
@@ -271,6 +272,63 @@ mod tests {
         let mut array = jvm.instantiate_array("B", values.len()).await?;
         jvm.store_array(&mut array, 0, values).await?;
         Ok(array.into())
+    }
+
+    #[test]
+    fn monochrome_frame_pacing_blocks_the_next_guest_blit_for_111_ms() {
+        let clock = TestClock::new();
+        let frames = Arc::new(AtomicUsize::new(0));
+        let platform = TestPlatform::with_clock(clock.clone()).on_paint({
+            let frames = frames.clone();
+            move |_| {
+                frames.fetch_add(1, Ordering::Relaxed);
+            }
+        });
+        run_jvm_test_with_system(
+            Box::new([wie_midp::get_protos().into(), crate::get_protos().into()]),
+            Box::new(platform),
+            move |jvm, system| async move {
+                let image: ClassInstanceRef<Image> = jvm
+                    .invoke_static(
+                        "javax/microedition/lcdui/Image",
+                        "createImage",
+                        "(II)Ljavax/microedition/lcdui/Image;",
+                        (8, 8),
+                    )
+                    .await?;
+                let target = jvm.new_class(EXTENDED_IMAGE, "(Ljavax/microedition/lcdui/Image;)V", (image,)).await?;
+                ExtendedImage::set_minimum_frame_interval(&jvm, 111).await?;
+                system.spawn(async move || {
+                    jvm.attach_thread(None).await.unwrap();
+                    for _ in 0..2 {
+                        jvm.invoke_virtual::<_, ()>(&target, EXTENDED_IMAGE, "blitToScreen", "(II)V", (0, 0))
+                            .await
+                            .unwrap();
+                    }
+                    Ok(())
+                });
+                for _ in 0..8 {
+                    system.yield_now().await;
+                    if frames.load(Ordering::Relaxed) > 0 {
+                        break;
+                    }
+                }
+                assert_eq!(frames.load(Ordering::Relaxed), 1);
+                clock.advance(110);
+                system.yield_now().await;
+                assert_eq!(frames.load(Ordering::Relaxed), 1);
+                clock.advance(1);
+                for _ in 0..8 {
+                    system.yield_now().await;
+                    if frames.load(Ordering::Relaxed) == 2 {
+                        break;
+                    }
+                }
+                assert_eq!(frames.load(Ordering::Relaxed), 2);
+                Ok(())
+            },
+        )
+        .unwrap();
     }
 
     #[test]
