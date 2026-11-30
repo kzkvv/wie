@@ -1,10 +1,12 @@
-import { WieWeb, appPlatform } from "@pkg";
+import init, { WieWeb, appPlatform } from "@pkg";
 import * as Sentry from "@sentry/browser";
 
 import type { PlayerSession, SessionEvent } from "../backend";
 import { AudioPlayer } from "../midi";
 import { rustPanic } from "../panic";
 import type { EmulatorHost } from "./tauri-host";
+
+await init();
 
 export interface WasmSession extends PlayerSession {
   suspend(suspended: boolean): void;
@@ -14,6 +16,7 @@ export const startWasmSession = (
   id: string,
   filename: string,
   archive: Uint8Array,
+  additionalArchives: Uint8Array[],
   font: Uint8Array,
   onEvent: (event: SessionEvent) => void,
   host?: EmulatorHost,
@@ -29,7 +32,7 @@ export const startWasmSession = (
   const audio = host?.audio ?? new AudioPlayer();
   let emulator: WieWeb;
   try {
-    emulator = new WieWeb(filename, archive, canvas, font, audio, host, storageNamespace);
+    emulator = new WieWeb(filename, archive, additionalArchives, canvas, font, audio, host, storageNamespace);
   } catch (error) {
     audio.dispose();
     throw rustPanic ?? error;

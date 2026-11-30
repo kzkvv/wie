@@ -983,9 +983,9 @@ checksum = "1c133bc6a41be0d194c306b5506d15e6feeea7b1d6604bd3f8310dfb2ca96486"
 
 [[package]]
 name = "classfile"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "184a025b2feb2d7ff936587b63aed1c510d7bcbe2ed30d4f74957e87ae7a9d34"
+checksum = "f54d0ec1eff981671ff0f8d6d51d784492c70ff94ebe8376aefcf026f6c085e0"
 dependencies = [
  "jvm-types",
  "nom",
@@ -3301,9 +3301,9 @@ dependencies = [
 
 [[package]]
 name = "jvm"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "03da135f542b0c30d22e80222aad321293997997527adaec0dddf7fef1c72a92"
+checksum = "19ec529c63bacced40e3bb80adb463a34dd8ce4045f7680a8cc3333c4d140f99"
 dependencies = [
  "anyhow",
  "async-recursion",
@@ -3320,7 +3320,7 @@ dependencies = [
 
 [[package]]
 name = "jvm-bytecode"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "async-recursion",
  "async-trait",
@@ -3330,15 +3330,16 @@ dependencies = [
  "jvm",
  "jvm-class-proto",
  "jvm-types",
+ "once_cell",
  "parking_lot 0.13.0",
  "tracing",
 ]
 
 [[package]]
 name = "jvm-class-proto"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be1a3420eafcba38076093d7c3c03b891574e0f1cb63c098a0b7776753cd237a"
+checksum = "96fe390b419cd4ea968fbbca00624508c1026bf2abed3f5d83b5fe61d1269626"
 dependencies = [
  "async-trait",
  "dyn-clone",
@@ -3349,9 +3350,9 @@ dependencies = [
 
 [[package]]
 name = "jvm-class-proto-macros"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf2a59eebcc95a4fba1796d380fbb494577a25d27c7865c97787cbc20e42c969"
+checksum = "31a0eca07f2665ca934ad1561918b8b86514156c473014defb5ae1d0160a15c9"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3360,9 +3361,9 @@ dependencies = [
 
 [[package]]
 name = "jvm-types"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bc85ce79cda37301fbe5d2e8ab7c53d78effe989d7788815cf96229435938bd2"
+checksum = "a37577ff711ed447fea93907f1909d0414897b22d19ab1e1897e17ba0061bb22"
 dependencies = [
  "bitflags 2.13.2",
 ]
@@ -5240,9 +5241,9 @@ dependencies = [
 
 [[package]]
 name = "rustjava-runtime"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ee573eeb8eb61c042a108b6ed853bdf04b13c453ba8769f366a22fc85e09d958"
+checksum = "92b0b55330b0af2e4b5326786ec4f2dcdf5224b97fbaaf3bda70a493290fa48d"
 dependencies = [
  "async-trait",
  "bytemuck",
@@ -6722,7 +6723,7 @@ dependencies = [
 
 [[package]]
 name = "test-utils"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "async-trait",
  "hashbrown 0.17.1",
@@ -7748,7 +7749,7 @@ checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 
 [[package]]
 name = "wie"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -7777,7 +7778,7 @@ dependencies = [
 
 [[package]]
 name = "wie-app"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "alsa",
  "anyhow",
@@ -7825,7 +7826,7 @@ dependencies = [
 
 [[package]]
 name = "wie-app-platform"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "tauri",
  "tauri-plugin",
@@ -7833,7 +7834,7 @@ dependencies = [
 
 [[package]]
 name = "wie-backend"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "ab_glyph",
  "async-trait",
@@ -7855,7 +7856,7 @@ dependencies = [
 
 [[package]]
 name = "wie-core-arm"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "arm32_cpu",
  "async-trait",
@@ -7877,7 +7878,7 @@ dependencies = [
 
 [[package]]
 name = "wie-core-arm-aot"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "nom",
  "wie-util",
@@ -7885,7 +7886,7 @@ dependencies = [
 
 [[package]]
 name = "wie-core-arm-native"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "cranelift-codegen",
  "cranelift-frontend",
@@ -7904,7 +7905,7 @@ dependencies = [
 
 [[package]]
 name = "wie-core-arm-wasm"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "wasm-encoder",
  "wie-core-arm-aot",
@@ -7912,7 +7913,7 @@ dependencies = [
 
 [[package]]
 name = "wie-j2me"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "async-trait",
  "bytemuck",
@@ -7929,7 +7930,7 @@ dependencies = [
 
 [[package]]
 name = "wie-jvm-support"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "async-trait",
  "bytemuck",
@@ -7948,7 +7949,7 @@ dependencies = [
 
 [[package]]
 name = "wie-ktf"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "anyhow",
  "async-recursion",
@@ -7977,7 +7978,7 @@ dependencies = [
 
 [[package]]
 name = "wie-ktf-dump"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "anyhow",
  "clap",
@@ -7987,7 +7988,7 @@ dependencies = [
 
 [[package]]
 name = "wie-lgt"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "async-trait",
  "bytemuck",
@@ -8017,7 +8018,7 @@ dependencies = [
 
 [[package]]
 name = "wie-midp"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "async-trait",
  "bitflags 2.13.2",
@@ -8039,7 +8040,7 @@ dependencies = [
 
 [[package]]
 name = "wie-midp-vendor"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "jvm",
  "jvm-class-proto",
@@ -8053,7 +8054,7 @@ dependencies = [
 
 [[package]]
 name = "wie-skt"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "async-trait",
  "bytemuck",
@@ -8071,7 +8072,7 @@ dependencies = [
 
 [[package]]
 name = "wie-skvm"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "async-trait",
  "bitflags 2.13.2",
@@ -8091,14 +8092,14 @@ dependencies = [
 
 [[package]]
 name = "wie-util"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "bytemuck",
 ]
 
 [[package]]
 name = "wie-web"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -8123,7 +8124,7 @@ dependencies = [
 
 [[package]]
 name = "wie-wipi-c"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "async-trait",
  "bytemuck",
@@ -8138,7 +8139,7 @@ dependencies = [
 
 [[package]]
 name = "wie-wipi-java"
-version = "0.2.34"
+version = "0.2.35"
 dependencies = [
  "async-trait",
  "bitflags 2.13.2",

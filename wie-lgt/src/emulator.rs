@@ -56,7 +56,12 @@ pub struct LgtEmulator {
 }
 
 impl LgtEmulator {
-    pub fn from_archive(platform: Box<dyn Platform>, files: BTreeMap<String, Vec<u8>>, options: Options) -> Result<Self> {
+    pub fn from_archive(
+        platform: Box<dyn Platform>,
+        files: BTreeMap<String, Vec<u8>>,
+        additional_archives: Vec<BTreeMap<String, Vec<u8>>>,
+        options: Options,
+    ) -> Result<Self> {
         let app_info = files
             .get("app_info")
             .ok_or_else(|| WieError::FatalError("Missing app_info in LGT archive".into()))?;
@@ -69,7 +74,13 @@ impl LgtEmulator {
             .find_map(|(filename, data)| (filename.ends_with(".jar") && Self::loadable_jar(data)).then_some(filename))
             .ok_or_else(|| WieError::FatalError("Missing LGT application JAR containing binary.mod".into()))?;
 
-        Self::load(platform, jar_filename, app_info, &files, options)
+        Self::load(
+            platform,
+            jar_filename,
+            app_info,
+            files.iter().chain(additional_archives.iter().flatten()),
+            options,
+        )
     }
 
     pub fn from_jar(
@@ -81,7 +92,7 @@ impl LgtEmulator {
         main_class_name: Option<String>,
         options: Options,
     ) -> Result<Self> {
-        let files = [(jar_filename.to_owned(), jar)].into_iter().collect();
+        let files = [(jar_filename.to_owned(), jar)].into_iter().collect::<BTreeMap<_, _>>();
 
         let app_info = LgtAppInfo {
             name: String::new(),
@@ -120,11 +131,12 @@ impl LgtEmulator {
         files.contains_key("binary.mod")
     }
 
-    fn load(
+    // Later files replace earlier ones that map to the same guest path.
+    fn load<'a>(
         platform: Box<dyn Platform>,
         jar_filename: &str,
         app_info: LgtAppInfo,
-        files: &BTreeMap<String, Vec<u8>>,
+        files: impl IntoIterator<Item = (&'a String, &'a Vec<u8>)>,
         options: Options,
     ) -> Result<Self> {
         let phone_number = options.phone_number.clone().unwrap_or_else(|| DEFAULT_PHONE_NUMBER.into());
@@ -139,18 +151,18 @@ impl LgtEmulator {
         Allocator::init(&mut core)?;
 
         let mut core_clone = core.clone();
-        let mut system_clone = system.clone();
+        let system_clone = system.clone();
         // The filesystem keys above drop the `P/` prefix, so the classpath name must drop it
         // the same way, or an entrypoint stored as `P/<name>.jar` names an entry that does not exist.
         let jar_filename = jar_filename.trim_start_matches("P/").to_owned();
 
-        system.spawn(async move || Self::do_start(&mut core_clone, &mut system_clone, jar_filename, app_info, &phone_number).await);
+        system.spawn(async move || Self::do_start(&mut core_clone, &system_clone, jar_filename, app_info, &phone_number).await);
 
         Ok(Self { core, system })
     }
 
     #[tracing::instrument(name = "start", skip_all)]
-    async fn do_start(core: &mut ArmCore, system: &mut System, jar_filename: String, app_info: LgtAppInfo, phone_number: &str) -> Result<()> {
+    async fn do_start(core: &mut ArmCore, system: &System, jar_filename: String, app_info: LgtAppInfo, phone_number: &str) -> Result<()> {
         let mut properties = vec![("wie.phoneNumber", phone_number)];
         if let Some(slvl) = &app_info.slvl {
             properties.push(("wie.slvl", slvl));

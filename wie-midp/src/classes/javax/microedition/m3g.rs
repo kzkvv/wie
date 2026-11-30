@@ -7,12 +7,12 @@ use alloc::{boxed::Box, format, string::String as RustString, vec::Vec};
 
 use jvm::{
     Array, ClassInstanceRef, JavaValue, Jvm, Result,
-    runtime::{JavaIoInputStream, JavaLangClassLoader, JavaLangString},
+    runtime::{JavaIoInputStream, JavaLangString},
 };
 use jvm_class_proto::{java_class, java_methods};
 use rustjava_runtime::classes::java::lang::{Object as JavaObject, String};
 use wie_backend::canvas::Image as BackendImage;
-use wie_jvm_support::{WieJavaClassProto, WieJvmContext};
+use wie_jvm_support::{JvmSupport, WieJavaClassProto, WieJvmContext};
 
 use super::lcdui::{Graphics, Image};
 use render::{Overrides, Viewport};
@@ -383,9 +383,7 @@ impl Loader {
             return Err(jvm.exception("java/lang/NullPointerException", "M3G resource").await);
         }
         let name = JavaLangString::to_rust_string(jvm, &name).await?.replace('\\', "/");
-        let loader = JavaLangClassLoader::get_system_class_loader(jvm).await?;
-        let stream = JavaLangClassLoader::get_resource_as_stream(jvm, &loader, &name).await?;
-        let Some(stream) = stream else {
+        let Some(stream) = JvmSupport::open_resource(jvm, &name).await? else {
             return Err(jvm.exception("java/io/FileNotFoundException", &name).await);
         };
         let bytes = JavaIoInputStream::read_until_end(jvm, &stream).await?;

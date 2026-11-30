@@ -52,7 +52,7 @@ opt-level = 3
 opt-level = 3
 
 [workspace.package]
-version = "0.2.34"
+version = "0.2.35"
 edition = "2024"
 license = "MIT"
 description = "WIPI and J2ME emulator components"
@@ -68,12 +68,12 @@ clap = { version = "^4.6", features = ["derive"] }
 dyn-clone = { version = "^1.0", default-features = false }
 encoding_rs = { version = "^0.8", default-features = false, features = ["alloc"] }
 futures = { version = "^0.3", default-features = false, features = ["alloc"] }
-jvm = { version = "^0.6.0" }
-jvm-bytecode = { version = "^0.6.0" }
-jvm-class-proto = { version = "^0.6.0" }
-jvm-types = { version = "^0.6.0" }
+jvm = { version = "^0.7.0" }
+jvm-bytecode = { version = "^0.7.0" }
+jvm-class-proto = { version = "^0.7.0" }
+jvm-types = { version = "^0.7.0" }
 lazy_static = { version = "^1.5", default-features = false }
-rustjava-runtime = { version = "^0.6.0" }
+rustjava-runtime = { version = "^0.7.0" }
 serde = { version = "^1", default-features = false, features = ["derive", "alloc"] }
 # Use Rustls with ureq to support Android without OpenSSL or JVM certificate-verifier setup.
 sentry = { version = "^0.49", default-features = false, features = [
@@ -95,23 +95,23 @@ tracing-subscriber = { version = "^0.3", features = ["env-filter", "time"] }
 wipi-types = { version = "^0.0.9" }
 zip = { version = "^9.0", features = ["deflate"], default-features = false }
 
-wie = { version = "0.2.34", path = ".", default-features = false }
-wie-backend = { version = "0.2.34", path = "wie-backend" }
-wie-j2me = { version = "0.2.34", path = "wie-j2me" }
-wie-ktf = { version = "0.2.34", path = "wie-ktf" }
-wie-lgt = { version = "0.2.34", path = "wie-lgt" }
-wie-midp = { version = "0.2.34", path = "wie-midp" }
-wie-midp-vendor = { version = "0.2.34", path = "wie-midp-vendor" }
-wie-skt = { version = "0.2.34", path = "wie-skt" }
-wie-util = { version = "0.2.34", path = "wie-util" }
-wie-core-arm = { version = "0.2.34", path = "wie-core-arm" }
-wie-core-arm-aot = { version = "0.2.34", path = "wie-core-arm-aot" }
-wie-core-arm-wasm = { version = "0.2.34", path = "wie-core-arm-wasm" }
-wie-core-arm-native = { version = "0.2.34", path = "wie-core-arm-native" }
-wie-jvm-support = { version = "0.2.34", path = "wie-jvm-support" }
-wie-skvm = { version = "0.2.34", path = "wie-skvm" }
-wie-wipi-c = { version = "0.2.34", path = "wie-wipi-c" }
-wie-wipi-java = { version = "0.2.34", path = "wie-wipi-java" }
+wie = { version = "0.2.35", path = ".", default-features = false }
+wie-backend = { version = "0.2.35", path = "wie-backend" }
+wie-j2me = { version = "0.2.35", path = "wie-j2me" }
+wie-ktf = { version = "0.2.35", path = "wie-ktf" }
+wie-lgt = { version = "0.2.35", path = "wie-lgt" }
+wie-midp = { version = "0.2.35", path = "wie-midp" }
+wie-midp-vendor = { version = "0.2.35", path = "wie-midp-vendor" }
+wie-skt = { version = "0.2.35", path = "wie-skt" }
+wie-util = { version = "0.2.35", path = "wie-util" }
+wie-core-arm = { version = "0.2.35", path = "wie-core-arm" }
+wie-core-arm-aot = { version = "0.2.35", path = "wie-core-arm-aot" }
+wie-core-arm-wasm = { version = "0.2.35", path = "wie-core-arm-wasm" }
+wie-core-arm-native = { version = "0.2.35", path = "wie-core-arm-native" }
+wie-jvm-support = { version = "0.2.35", path = "wie-jvm-support" }
+wie-skvm = { version = "0.2.35", path = "wie-skvm" }
+wie-wipi-c = { version = "0.2.35", path = "wie-wipi-c" }
+wie-wipi-java = { version = "0.2.35", path = "wie-wipi-java" }
 
 # dev-dependencies
 futures-test = { version = "^0.3" }
@@ -166,5 +166,5 @@ wie-core-arm-native = { workspace = true, optional = true }
 futures-test = { workspace = true }
 
 [patch.crates-io]
-# RustJava 0.6.0 with cooperative instruction scheduling for browser MIDlets.
+# RustJava 0.7.0 with cooperative instruction scheduling for browser MIDlets.
 jvm-bytecode = { path = "vendor/jvm-bytecode" }
