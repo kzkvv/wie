@@ -45,6 +45,25 @@
     </script>
   </head>
   <body>
+    <!-- Map sRGB luminance to the LCD's ink and background colors, preserving alpha. -->
+    <svg class="lcd-filters" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+      <defs>
+        <filter id="lcd-amber" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="
+            0.156740 0.527285 0.053230 0 0.188235
+            0.131729 0.443144 0.044736 0 0.137255
+            0.070033 0.235595 0.023784 0 0.066667
+            0        0        0        1 0" />
+        </filter>
+        <filter id="lcd-blue" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="
+            0.095045 0.319736 0.032278 0 0.074510
+            0.128394 0.431925 0.043603 0 0.160784
+            0.142567 0.479605 0.048416 0 0.250980
+            0        0        0        1 0" />
+        </filter>
+      </defs>
+    </svg>
     <div id="library-view" class="library-view">
       <header class="library-header">
         <div class="brand-block">
@@ -229,6 +248,23 @@
             <span data-i18n-text="expandMenus">메뉴 화면 확장</span>
             <input type="checkbox" id="screen-expand" />
           </label>
+          <fieldset id="lcd-backlight-setting" hidden>
+            <legend data-i18n-text="lcdBacklight">LCD 백라이트</legend>
+            <div class="lcd-backlight-options">
+              <label>
+                <input type="radio" name="lcd-backlight" value="original" checked />
+                <span data-i18n-text="lcdBacklightOriginal">원본</span>
+              </label>
+              <label>
+                <input type="radio" name="lcd-backlight" value="amber" />
+                <span data-i18n-text="lcdBacklightAmber">호박색</span>
+              </label>
+              <label>
+                <input type="radio" name="lcd-backlight" value="blue" />
+                <span data-i18n-text="lcdBacklightBlue">파란색</span>
+              </label>
+            </div>
+          </fieldset>
         </div>
       </form>
     </dialog>

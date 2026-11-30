@@ -87,7 +87,7 @@ export const startWasmSession = (
       }
       if (preparing && !emulator.is_preparing()) {
         preparing = false;
-        onEvent({ type: "ready" });
+        onEvent({ type: "ready", monochrome: emulator.is_monochrome() });
       }
       frame = requestAnimationFrame(update);
     } catch (error) {

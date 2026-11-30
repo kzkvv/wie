@@ -108,6 +108,7 @@ const main = async () => {
         showError();
       }
     } finally {
+      settings.setMonochromeApp(undefined);
       Sentry.setContext("emulated_app", null);
       Sentry.getCurrentScope().setFingerprint([]);
       if (native && failed) {

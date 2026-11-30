@@ -1,5 +1,7 @@
 import type { LanguagePreference } from "./i18n";
 
+export type LcdBacklight = "original" | "amber" | "blue";
+
 const defaults = {
   language: "system" as LanguagePreference,
   midiVolume: 0.5,
@@ -32,5 +34,17 @@ export const configStore = {
   },
   set<K extends keyof Config>(key: K, value: Config[K]): void {
     localStorage.setItem(`wie_config_${key}`, JSON.stringify(value));
+  },
+  getLcdBacklight(appId: string): LcdBacklight {
+    try {
+      const value = localStorage.getItem(`wie_config_lcdBacklight_${appId}`);
+      if (value === "amber" || value === "blue") return value;
+    } catch {
+      // Storage can be disabled by the browser.
+    }
+    return "original";
+  },
+  setLcdBacklight(appId: string, value: LcdBacklight): void {
+    localStorage.setItem(`wie_config_lcdBacklight_${appId}`, value);
   },
 };

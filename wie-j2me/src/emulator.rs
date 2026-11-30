@@ -22,6 +22,7 @@ const STACK_ATTACK_II_FRAME_INTERVAL_MS: i32 = 111;
 pub struct J2MEEmulator {
     system: System,
     paced_keys: Option<PacedKeys>,
+    monochrome: bool,
 }
 
 struct PacedKey {
@@ -176,16 +177,16 @@ impl J2MEEmulator {
             return Err(WieError::FatalError("MIDlet-1 name or main class not found".into()));
         }
         let property = |name| descriptor.properties.get(name).map(String::as_str);
-        let (size, key_profile, minimum_frame_interval) = match (
-            descriptor.main_class_name.as_str(),
-            property("MIDlet-Vendor"),
-            property("MIDlet-Version"),
-            property("MIDlet-Description"),
-        ) {
+        let main_class = descriptor.main_class_name.as_str();
+        let vendor = property("MIDlet-Vendor");
+        let version = property("MIDlet-Version");
+        let monochrome = main_class == "StackAttack2.StackAttack2"
+            && (matches!((vendor, version), (Some("Siemens AG"), Some("1.01" | "1.61 / SLG 01")))
+                // Standalone repacks can omit the properties supplied by the JAD.
+                || (vendor.is_none() && version.is_none() && descriptor.name == "StackAttack2"));
+        let (size, key_profile, minimum_frame_interval) = match (main_class, vendor, version, property("MIDlet-Description")) {
+            _ if monochrome => (Some((101, 64)), Some(CanvasKeyProfile::Siemens), STACK_ATTACK_II_FRAME_INTERVAL_MS),
             ("StackAttack2", Some("Mobile Scope AG"), Some("1.08"), _) => (Some((101, 80)), None, 0),
-            ("StackAttack2.StackAttack2", Some("Siemens AG"), Some("1.01" | "1.61 / SLG 01"), _) => {
-                (Some((101, 64)), Some(CanvasKeyProfile::Siemens), STACK_ATTACK_II_FRAME_INTERVAL_MS)
-            }
             ("StackAttackIso", Some("www.handy-games.com GmbH"), Some("1.0"), _) => (Some((132, 176)), Some(CanvasKeyProfile::Siemens), 0),
             ("StackAttack4", _, _, Some("LG3")) => (Some((132, 176)), Some(CanvasKeyProfile::Siemens), 0),
             ("StackAttack4", _, _, Some("LG91")) => (None, Some(CanvasKeyProfile::Lg), 0),
@@ -219,7 +220,11 @@ impl J2MEEmulator {
         });
 
         let paced_keys = (minimum_frame_interval > 0).then(|| PacedKeys::new(minimum_frame_interval as u64));
-        Ok(J2MEEmulator { system, paced_keys })
+        Ok(J2MEEmulator {
+            system,
+            paced_keys,
+            monochrome,
+        })
     }
 
     #[tracing::instrument(name = "start", skip_all)]
@@ -285,6 +290,10 @@ impl J2MEEmulator {
 impl Emulator for J2MEEmulator {
     fn is_preparing(&self) -> bool {
         false
+    }
+
+    fn is_monochrome(&self) -> bool {
+        self.monochrome
     }
 
     fn handle_event(&mut self, event: Event) {
@@ -399,7 +408,7 @@ mod tests {
     use std::io::{Cursor, Write};
 
     use test_utils::TestPlatform;
-    use wie_backend::{Event, Instant, KeyCode, Options};
+    use wie_backend::{Emulator, Event, Instant, KeyCode, Options};
     use zip::{ZipWriter, write::SimpleFileOptions};
 
     use super::{J2MEDescriptor, J2MEEmulator, PacedKeys, STACK_ATTACK_II_FRAME_INTERVAL_MS};
@@ -461,13 +470,13 @@ mod tests {
     }
 
     #[test]
-    fn uses_the_original_display_size_for_known_stack_attack_suites() {
-        for (class, vendor, version, size) in [
-            ("StackAttack2", "Mobile Scope AG", "1.08", (101, 80)),
-            ("StackAttack2.StackAttack2", "Siemens AG", "1.01", (101, 64)),
-            ("StackAttack2.StackAttack2", "Siemens AG", "1.61 / SLG 01", (101, 64)),
-            ("StackAttackIso", "www.handy-games.com GmbH", "1.0", (132, 176)),
-            ("StackAttack2", "Another vendor", "1.08", (320, 240)),
+    fn uses_the_original_display_profile_for_known_stack_attack_suites() {
+        for (class, vendor, version, size, monochrome) in [
+            ("StackAttack2", "Mobile Scope AG", "1.08", (101, 80), false),
+            ("StackAttack2.StackAttack2", "Siemens AG", "1.01", (101, 64), true),
+            ("StackAttack2.StackAttack2", "Siemens AG", "1.61 / SLG 01", (101, 64), true),
+            ("StackAttackIso", "www.handy-games.com GmbH", "1.0", (132, 176), false),
+            ("StackAttack2", "Another vendor", "1.08", (320, 240), false),
         ] {
             let jad = alloc::format!("MIDlet-1: Stack Attack, , {class}\nMIDlet-Vendor: {vendor}\nMIDlet-Version: {version}\n");
             let emulator = J2MEEmulator::from_jad_jar(
@@ -480,7 +489,23 @@ mod tests {
             .unwrap();
             let screen = emulator.system.platform().screen();
             assert_eq!((screen.width(), screen.height()), size);
+            assert_eq!(emulator.is_monochrome(), monochrome);
         }
+    }
+
+    #[test]
+    fn recognizes_the_monochrome_stack_attack_jar_without_jad_properties() {
+        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+        writer.start_file("META-INF/MANIFEST.MF", SimpleFileOptions::default()).unwrap();
+        writer
+            .write_all(b"MIDlet-Name: StackAttack2\nMIDlet-1: StackAttack2, , StackAttack2.StackAttack2\n")
+            .unwrap();
+        let jar = writer.finish().unwrap().into_inner();
+
+        let emulator = J2MEEmulator::from_jar(Box::new(TestPlatform::new()), "game.jar", jar, Default::default()).unwrap();
+        let screen = emulator.system.platform().screen();
+        assert!(emulator.is_monochrome());
+        assert_eq!((screen.width(), screen.height()), (101, 64));
     }
 
     #[test]

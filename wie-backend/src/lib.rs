@@ -37,6 +37,11 @@ pub trait Emulator {
     fn handle_event(&mut self, event: Event);
     fn tick(&mut self) -> Result<()>;
     fn is_preparing(&self) -> bool;
+
+    /// Whether the app's display profile uses a monochrome panel.
+    fn is_monochrome(&self) -> bool {
+        false
+    }
 }
 
 pub struct ProfileSample {

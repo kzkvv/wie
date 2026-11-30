@@ -1,12 +1,13 @@
 import { Languages, Maximize2, Music2, Volume2, X, ZoomIn, createIcons } from "lucide";
 
 import type { Settings, Wie } from "./backend";
-import { configStore } from "./config_store";
+import { configStore, type LcdBacklight } from "./config_store";
 import { getLocale, setLanguagePreference, t, type LanguagePreference } from "./i18n";
 
 export interface SettingsController {
   get<K extends keyof Settings>(key: K): Settings[K];
   set<K extends keyof Settings>(key: K, value: Settings[K]): Promise<void>;
+  setMonochromeApp(id: string | undefined): void;
   open(): void;
 }
 
@@ -31,6 +32,7 @@ export const initializeSettings = async (backend: Wie): Promise<SettingsControll
       pending = saved.catch(() => {});
       return saved;
     },
+    setMonochromeApp() {},
     open() {
       dialog.showModal();
     },
@@ -85,6 +87,32 @@ export const initializeSettings = async (backend: Wie): Promise<SettingsControll
     });
     updateExpansion();
     document.getElementById("screen-expand-setting")!.hidden = false;
+
+    const backlightSetting = document.getElementById("lcd-backlight-setting")!;
+    const presets = backlightSetting.querySelectorAll<HTMLInputElement>('input[name="lcd-backlight"]');
+    let monochromeAppId: string | undefined;
+    const updateBacklight = () => {
+      const backlight = monochromeAppId === undefined ? "original" : configStore.getLcdBacklight(monochromeAppId);
+      backlightSetting.hidden = monochromeAppId === undefined;
+      for (const preset of presets) preset.checked = preset.value === backlight;
+      if (backlight === "original") delete canvas.dataset.lcdBacklight;
+      else canvas.dataset.lcdBacklight = backlight;
+    };
+    settings.setMonochromeApp = (id) => {
+      monochromeAppId = id;
+      updateBacklight();
+    };
+    for (const preset of presets) {
+      preset.addEventListener("change", () => {
+        if (monochromeAppId === undefined) return;
+        try {
+          configStore.setLcdBacklight(monochromeAppId, preset.value as LcdBacklight);
+        } catch (error) {
+          window.alert(t("settingsSaveFailed", { error: String(error) }));
+        }
+        updateBacklight();
+      });
+    }
   }
   for (const languageSelect of languageSelects) {
     languageSelect.value = getLocale();

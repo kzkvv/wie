@@ -177,6 +177,10 @@ export const runApp = (backend: Wie, app: LibraryApp, settings: SettingsControll
   document.addEventListener(
     "keyup",
     (event) => {
+      if (event.target instanceof HTMLElement && event.target.closest("dialog")) {
+        return;
+      }
+
       const key = KEY_MAP[event.code];
       if (key) {
         event.preventDefault();
@@ -192,6 +196,7 @@ export const runApp = (backend: Wie, app: LibraryApp, settings: SettingsControll
     switch (event.type) {
       case "ready":
         if (preparing) recordPageView(app.title);
+        settings.setMonochromeApp(event.monochrome ? app.id : undefined);
         preparing = false;
         updateControls();
         break;

@@ -250,6 +250,10 @@ impl WieWeb {
         self.emulator.is_preparing()
     }
 
+    pub fn is_monochrome(&self) -> bool {
+        self.emulator.is_monochrome()
+    }
+
     pub fn is_exited(&self) -> bool {
         self.exited.load(Ordering::SeqCst)
     }
